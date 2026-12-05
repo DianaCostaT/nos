@@ -109,7 +109,9 @@ jobs:
           Write-Host "AppUserModelID do atalho: $aumid"
           if ($aumid -ne 'com.dianacostat.nos') { throw 'Atalho sem o AppUserModelID do app' }
           $exe = Join-Path $d 'Nos.exe'
-          Start-Process $exe; Start-Sleep -Seconds 15
+          Start-Process $exe; Start-Sleep -Seconds 25
+          $log = Join-Path $env:TEMP 'nos-erros.log'
+          if (Test-Path $log) { Write-Host '--- nos-erros.log ---'; Get-Content $log | ForEach-Object { Write-Host "LOG: $_" } } else { Write-Host 'LOG: (vazio)' }
           $p = Get-Process -Name Nos -ErrorAction SilentlyContinue
           if (-not $p) { throw 'O Nos.exe não ficou aberto' }
           Write-Host "Janela: '$(@($p)[0].MainWindowTitle)'"

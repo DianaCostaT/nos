@@ -77,6 +77,15 @@ fn arquivo_do_pedido<'a>(request: &'a Request<'_>) -> Result<(String, &'a Vec<u8
 
 // ---------------------------------------------------------------- comandos
 
+/// Registra erros da interface em %TEMP%\\nos-erros.log (para diagnóstico).
+#[tauri::command]
+fn debug_log(msg: String) {
+    use std::io::Write;
+    if let Ok(mut f) = fs::OpenOptions::new().create(true).append(true).open(std::env::temp_dir().join("nos-erros.log")) {
+        let _ = writeln!(f, "{}", msg);
+    }
+}
+
 #[tauri::command]
 fn notify(app: AppHandle, title: String, body: String) -> Result<(), String> {
     app.notification().builder().title(title).body(body).show().map_err(|e| e.to_string())
@@ -251,6 +260,7 @@ fn main() {
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_dialog::init())
         .invoke_handler(tauri::generate_handler![
+            debug_log,
             notify,
             set_unread,
             open_url,

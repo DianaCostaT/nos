@@ -5,6 +5,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Nós</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23ff7eb3'/%3E%3Cstop offset='1' stop-color='%237b61ff'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Cpath d='M32 50s-16-9.5-16-21a9 9 0 0 1 16-5.6A9 9 0 0 1 48 29c0 11.5-16 21-16 21z' fill='white'/%3E%3C/svg%3E">
+<script>
+// registra erros: no app 2.0 vão para %TEMP%\nos-erros.log
+(function(){
+  const send = m => { try { if (window.__TAURI__ && window.__TAURI__.core) window.__TAURI__.core.invoke('debug_log', { msg: new Date().toISOString() + ' ' + m }); } catch {} };
+  window.__nosLog = send;
+  addEventListener('error', e => send('erro: ' + e.message + ' @ ' + (e.filename || '') + ':' + e.lineno));
+  addEventListener('unhandledrejection', e => send('promessa: ' + (e.reason && (e.reason.stack || e.reason.message) || e.reason)));
+})();
+</script>
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>window.Peer || document.write('<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"><\/script>')</script>
 <style>
@@ -2341,10 +2350,12 @@ function bindAuth(){
   }
 }
 async function boot(){
+  window.__nosLog && window.__nosLog('boot: início (tauri=' + isTauri + ', peer=' + !!window.Peer + ')');
   applyTheme(cfg.theme);
   await openDB();
   try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch {}
   bindAuth();
+  window.__nosLog && window.__nosLog('boot: banco ok, mostrando ' + (acct.get() ? 'login' : 'criação de conta'));
   if (acct.get()) showLogin();
   else { showAuth('setup'); setTimeout(() => $('#sUser').value ? $('#sPass').focus() : $('#sUser').focus(), 50); }
 }
