@@ -3,6 +3,10 @@
 O app lê este arquivo para mostrar "o que mudou" antes de atualizar.
 Formato: uma seção `## X.Y.Z` por versão, com itens começando por `-`.
 
+## 2.1.0
+- Foto de perfil: escolha uma imagem, ajuste o enquadramento (arrastar e zoom) e ela aparece para o contato
+- A foto aparece na tela de contatos, no topo da conversa e nas chamadas; dá para trocar clicando no seu avatar
+
 ## 2.0.0
 - App nativo (Tauri + WebView2): não depende mais do Edge
 - Ícone na bandeja: fechar a janela só esconde, e o Nós continua recebendo mensagens

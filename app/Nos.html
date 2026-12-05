@@ -348,6 +348,17 @@ footer{position:relative}
 .callbar button.hidden{display:none}
 .ringing .avatar{animation:ring 1.4s ease-in-out infinite}
 @keyframes ring{0%,100%{box-shadow:0 0 0 0 rgba(255,255,255,.5)}60%{box-shadow:0 0 0 22px rgba(255,255,255,0)}}
+/* fotos de perfil */
+.avatar.photo{background-size:cover!important;background-position:center!important;color:transparent}
+#meAvatar{cursor:pointer}
+.avatar-edit{display:flex;align-items:center;gap:14px;margin-top:6px}
+.avatar-edit .avatar{width:64px;height:64px;font-size:26px}
+.avatar-edit .btns{display:flex;flex-direction:column;gap:6px;flex:1}
+.avatar-edit .btn{margin:0;padding:9px}
+.crop{display:flex;flex-direction:column;align-items:center;gap:12px;margin-top:12px}
+.crop canvas{width:240px;height:240px;border-radius:50%;cursor:grab;touch-action:none;box-shadow:0 0 0 3px rgba(255,255,255,.6),0 10px 30px rgba(0,0,0,.4);background:#000}
+.crop canvas:active{cursor:grabbing}
+.crop input[type=range]{width:240px;accent-color:var(--a1)}
 #toast{position:fixed;left:50%;bottom:110px;transform:translateX(-50%);padding:10px 18px;border-radius:14px;font-size:13.5px;z-index:60;transition:.3s;opacity:0;pointer-events:none}
 #toast.show{opacity:1}
 </style>
@@ -400,7 +411,7 @@ footer{position:relative}
   <!-- tela inicial: contatos -->
   <div id="homeView" class="view">
     <div class="homehead">
-      <div class="avatar me" id="meAvatar">?</div>
+      <div class="avatar me" id="meAvatar" title="Trocar foto de perfil">?</div>
       <div class="who"><b id="meName"></b><span>Você</span></div>
       <button class="iconbtn" id="homeSettings" title="Configurações">
         <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
@@ -539,6 +550,15 @@ footer{position:relative}
   <aside class="drawer" id="settings">
     <div class="drawer-head"><b>Configurações</b><button class="iconbtn" data-close>✕</button></div>
     <div class="drawer-body settings">
+      <label>Foto de perfil</label>
+      <div class="avatar-edit">
+        <div class="avatar me" id="cfgAvatar">?</div>
+        <div class="btns">
+          <button class="btn ghost" id="pickAvatar">🖼️ Escolher foto</button>
+          <button class="btn ghost" id="removeAvatar">Remover foto</button>
+        </div>
+      </div>
+      <input type="file" id="avatarInput" accept="image/*" hidden>
       <label>Usuário (nome que o contato vê)</label>
       <input id="cfgName" class="field" maxlength="30">
       <button class="btn ghost" id="saveName">Salvar</button>
@@ -588,7 +608,7 @@ const $ = s => document.querySelector(s);
 const CHUNK = 64 * 1024;
 const MAX_BUFFER = 4 * 1024 * 1024;
 const PROTO = 1;
-const APP_VERSION = '2.0.0';
+const APP_VERSION = '2.1.0';
 const REPO = 'DianaCostaT/nos';
 const RAW = `https://raw.githubusercontent.com/${REPO}/main/`;
 
@@ -701,6 +721,8 @@ const cfg = {
   get giphy(){ return localStorage.getItem('nos.giphy')||''; }, set giphy(v){ localStorage.setItem('nos.giphy',v); },
   get recent(){ try { return JSON.parse(localStorage.getItem('nos.recent'))||[]; } catch { return []; } }, set recent(v){ localStorage.setItem('nos.recent', JSON.stringify(v)); },
   get autoUpd(){ return localStorage.getItem('nos.autoUpd')!=='off'; }, set autoUpd(v){ localStorage.setItem('nos.autoUpd', v?'on':'off'); },
+  get avatar(){ return localStorage.getItem('nos.avatar') || ''; },
+  get partnerAvatar(){ return localStorage.getItem('nos.partnerAvatar') || ''; },
   get sound(){ return localStorage.getItem('nos.sound')!=='off'; }, set sound(v){ localStorage.setItem('nos.sound', v?'on':'off'); },
 };
 
@@ -749,9 +771,9 @@ const dbLast = () => new Promise(res => { const r = tx().index('ts').openCursor(
 let homeT;
 const scheduleHome = () => { clearTimeout(homeT); homeT = setTimeout(refreshHome, 120); };
 async function refreshHome(){
-  $('#meName').textContent = cfg.name; $('#meAvatar').textContent = initial(cfg.name);
+  $('#meName').textContent = cfg.name; paintAvatar($('#meAvatar'), cfg.name, cfg.avatar);
   $('#cName').textContent = cfg.partner || 'Contato';
-  $('#cAvatar').firstChild.textContent = initial(cfg.partner);
+  paintAvatar($('#cAvatar'), cfg.partner, cfg.partnerAvatar);
   const last = db ? await dbLast() : null;
   $('#cPreview').textContent = last ? (last.from === 'me' ? 'Você: ' : '') + kindLabel(last).replace(/\s+/g, ' ') : 'Nenhuma mensagem ainda';
   $('#cTime').textContent = last ? (fmtDay(last.ts) === 'Hoje' ? fmtTime(last.ts) : fmtDay(last.ts)) : '';
@@ -847,7 +869,8 @@ function onConnLost(c){
   else setStatus('wait', 'Aguardando ' + (cfg.partner||'o contato') + ' ficar online…');
 }
 
-function sendHello(c){ if (c._hello) return; c._hello = true; c.send(JSON.stringify({ t:'hello', auth: authToken, name: cfg.name, v: PROTO, giphy: cfg.giphy })); }
+function sendHello(c){ if (c._hello) return; c._hello = true; c.send(JSON.stringify({ t:'hello', auth: authToken, name: cfg.name, v: PROTO, giphy: cfg.giphy, knownAvatarTs: +localStorage.getItem('nos.partnerAvatarTs') || 0 })); }
+function sendAvatar(){ sendJSON({ t:'avatar', data: cfg.avatar || null, ts: +localStorage.getItem('nos.avatarTs') || Date.now() }); }
 function sendJSON(o){ if (conn && conn.open) conn.send(JSON.stringify(o)); }
 
 async function onData(d, c){
@@ -861,6 +884,9 @@ async function onData(d, c){
       ready = true; clearTimeout(openTimer);
       if (m.name && m.name !== cfg.partner) { cfg.partner = m.name; renderAll(); }
       if (m.giphy && !cfg.giphy) cfg.giphy = m.giphy;
+      // manda minha foto se o contato tiver uma versão diferente da atual
+      const myTs = +localStorage.getItem('nos.avatarTs') || 0;
+      if (myTs && (+m.knownAvatarTs || 0) !== myTs) setTimeout(sendAvatar, 300);
       updatePartnerHeader();
       setStatus('on', 'Online agora');
       flushQueue().then(flushOps);
@@ -905,6 +931,15 @@ async function onData(d, c){
       case 'game': onGameMsg(m); break;
       case 'call': onCallMsg(m); break;
       case 'name': if (m.name) { cfg.partner = m.name; updatePartnerHeader(); } break;
+      case 'avatar': {
+        const ts = +m.ts || Date.now();
+        if (ts < (+localStorage.getItem('nos.partnerAvatarTs') || 0)) break;
+        if (m.data && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(m.data) && m.data.length < 400000) localStorage.setItem('nos.partnerAvatar', m.data);
+        else localStorage.removeItem('nos.partnerAvatar');
+        localStorage.setItem('nos.partnerAvatarTs', ts);
+        updatePartnerHeader(); scheduleHome();
+        break;
+      }
       case 'giphy': if (m.key && !cfg.giphy) { cfg.giphy = m.key; if (!$('#gifPop').classList.contains('hidden')) loadGifs(); } break;
     }
   } else if (d instanceof ArrayBuffer) {
@@ -1124,7 +1159,7 @@ async function renderAll(){
 function updatePartnerHeader(){
   const n = cfg.partner;
   $('#pName').textContent = n || 'Contato';
-  $('#pAvatar').firstChild.textContent = initial(n);
+  paintAvatar($('#pAvatar'), n, cfg.partnerAvatar);
   scheduleHome();
 }
 
@@ -1562,7 +1597,7 @@ function bindUI(){
   $('#cScreen').onclick = toggleScreen;
   document.addEventListener('click', e => { const rp = $('#reactPop'); if (rp && !e.composedPath().includes(rp) && !e.target.closest('[data-act="react"]')) rp.remove(); });
   $('#openGallery').onclick = () => { closeDrawers(); $('#gallery').classList.add('open'); renderGallery(); };
-  $('#openSettings').onclick = () => { closeDrawers(); $('#cfgName').value = cfg.name; $('#settings').classList.add('open'); };
+  $('#openSettings').onclick = () => { closeDrawers(); $('#cfgName').value = cfg.name; refreshMyAvatar(); $('#settings').classList.add('open'); };
   document.querySelectorAll('[data-close]').forEach(b => b.onclick = closeDrawers);
   document.querySelectorAll('.tab').forEach(t => t.onclick = () => {
     document.querySelectorAll('.tab').forEach(x => x.classList.remove('on')); t.classList.add('on');
@@ -1573,7 +1608,7 @@ function bindUI(){
   $('#saveName').onclick = () => {
     const n = $('#cfgName').value.trim(); if (!n) return;
     cfg.name = n; const a = acct.get(); if (a) { a.user = n; acct.set(a); }
-    sendJSON({ t:'name', name:n }); refreshHome(); toast('Usuário salvo ✨');
+    sendJSON({ t:'name', name:n }); refreshHome(); refreshMyAvatar(); toast('Usuário salvo ✨');
   };
   const sndLbl = () => $('#toggleSound').textContent = cfg.sound ? '🔔 Som: ligado' : '🔕 Som: desligado';
   sndLbl(); $('#toggleSound').onclick = () => { cfg.sound = !cfg.sound; sndLbl(); };
@@ -1601,6 +1636,9 @@ function bindUI(){
       cleanupPeer(); startNetwork(); toast('Código trocado. Reconectando…');
     });
   $('#exportBackup').onclick = exportBackup;
+  $('#pickAvatar').onclick = pickAvatar;
+  $('#meAvatar').onclick = pickAvatar;
+  $('#removeAvatar').onclick = () => { if (cfg.avatar) { setMyAvatar(null); toast('Foto removida'); } };
   $('#importBackup').onclick = () => pickBackup(afterRestore);
   $('#homeSettings').onclick = () => $('#openSettings').click();
   $('#backBtn').onclick = () => showView('home');
@@ -1612,6 +1650,66 @@ function bindUI(){
   $('#lbSave').onclick = () => lbMsg && saveFile(lbMsg);
   document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeLightbox(); closeDrawers(); closePops(); closeModal(); const rp = $('#reactPop'); if (rp) rp.remove(); } });
   initUpdates();
+}
+
+/* =========================================================
+   FOTO DE PERFIL
+   ========================================================= */
+function paintAvatar(el, name, img){
+  if (!el) return;
+  const txt = [...el.childNodes].find(n => n.nodeType === 3) || el.insertBefore(document.createTextNode(''), el.firstChild);
+  txt.textContent = initial(name);
+  el.classList.toggle('photo', !!img);
+  el.style.backgroundImage = img ? `url("${img}")` : '';
+}
+function refreshMyAvatar(){ paintAvatar($('#cfgAvatar'), cfg.name, cfg.avatar); paintAvatar($('#meAvatar'), cfg.name, cfg.avatar); }
+function setMyAvatar(data){
+  if (data) localStorage.setItem('nos.avatar', data); else localStorage.removeItem('nos.avatar');
+  const ts = Date.now(); localStorage.setItem('nos.avatarTs', ts);
+  refreshMyAvatar();
+  if (ready) sendAvatar();
+}
+function pickAvatar(){
+  const inp = $('#avatarInput'); inp.value = '';
+  inp.onchange = () => { const f = inp.files[0]; if (f) cropAvatar(f); };
+  inp.click();
+}
+function cropAvatar(file){
+  const url = URL.createObjectURL(file);
+  const img = new Image();
+  img.onerror = () => { URL.revokeObjectURL(url); toast('Não foi possível abrir esta imagem'); };
+  img.onload = () => {
+    openModal(`<h3>Ajustar foto</h3><p>Arraste para enquadrar e use a barra para aproximar.</p>
+      <div class="crop"><canvas id="cropCv" width="480" height="480"></canvas><input type="range" id="cropZoom" min="1" max="4" step="0.01" value="1"></div>
+      <div class="row2"><button class="btn ghost" id="mCancel">Cancelar</button><button class="btn" id="mOk">Usar foto</button></div>`);
+    const cv = $('#cropCv'), cx = cv.getContext('2d'), S = cv.width;
+    const base = S / Math.min(img.width, img.height); // escala para cobrir o quadrado
+    let zoom = 1, ox = 0, oy = 0;
+    const clamp = () => {
+      const w = img.width * base * zoom, h = img.height * base * zoom;
+      ox = Math.min(0, Math.max(S - w, ox)); oy = Math.min(0, Math.max(S - h, oy));
+    };
+    const draw = () => { clamp(); cx.fillStyle = '#000'; cx.fillRect(0, 0, S, S); cx.drawImage(img, ox, oy, img.width * base * zoom, img.height * base * zoom); };
+    ox = (S - img.width * base) / 2; oy = (S - img.height * base) / 2; draw();
+    $('#cropZoom').oninput = e => {
+      const nz = +e.target.value, k = nz / zoom, c = S / 2;
+      ox = c - (c - ox) * k; oy = c - (c - oy) * k; zoom = nz; draw();
+    };
+    let drag = null;
+    cv.onpointerdown = e => { drag = { x: e.clientX, y: e.clientY, ox, oy }; cv.setPointerCapture(e.pointerId); };
+    cv.onpointermove = e => { if (!drag) return; const r = S / cv.clientWidth; ox = drag.ox + (e.clientX - drag.x) * r; oy = drag.oy + (e.clientY - drag.y) * r; draw(); };
+    cv.onpointerup = () => { drag = null; };
+    cv.onwheel = e => { e.preventDefault(); const z = $('#cropZoom'); z.value = Math.min(4, Math.max(1, zoom * (e.deltaY < 0 ? 1.08 : 0.93))); z.oninput({ target: z }); };
+    $('#mCancel').onclick = () => { URL.revokeObjectURL(url); closeModal(); };
+    $('#mOk').onclick = () => {
+      const out = document.createElement('canvas'); out.width = out.height = 256;
+      out.getContext('2d').drawImage(cv, 0, 0, 256, 256);
+      URL.revokeObjectURL(url); closeModal();
+      setMyAvatar(out.toDataURL('image/jpeg', 0.86));
+      toast('Foto de perfil atualizada ✨');
+    };
+  };
+  img.src = url;
 }
 
 /* =========================================================
@@ -1957,7 +2055,7 @@ async function getMedia(video){
 }
 function showCall(status){
   const v = $('#callView'); v.classList.remove('hidden');
-  $('#callAvatar').textContent = initial(cfg.partner);
+  paintAvatar($('#callAvatar'), cfg.partner, cfg.partnerAvatar);
   $('#callName').textContent = cfg.partner || 'Contato';
   $('#callStatus').textContent = status;
   $('#callInfo').className = 'callinfo' + (call && call.status === 'ringing' ? ' ringing' : '');
@@ -2107,7 +2205,7 @@ async function stopScreen(){
    ========================================================= */
 const BK_MAGIC = new TextEncoder().encode('NOSBKP1\n');
 const BK_CHUNK = 4 * 1024 * 1024;
-const BK_SKIP = new Set(['nos.fail', 'nos.ops', 'nos.unread', 'nos.updatingTo', 'nos.skip', 'nos.lastCheck', 'nos.code']);
+const BK_SKIP = new Set(['nos.partnerAvatarTs', 'nos.fail', 'nos.ops', 'nos.unread', 'nos.updatingTo', 'nos.skip', 'nos.lastCheck', 'nos.code']);
 function frame(type, payload){
   const h = new Uint8Array(5); new DataView(h.buffer).setUint32(0, payload.byteLength + 1); h[4] = type;
   return new Blob([h, payload]);

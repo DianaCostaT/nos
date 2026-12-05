@@ -19,6 +19,7 @@ App de mensagens diretas para Windows (Tauri + WebView2) entre **dois computador
 ## Recursos
 
 - 🔐 Login com usuário e senha; o código de pareamento fica criptografado com a senha
+- 🖼️ Foto de perfil com ajuste de enquadramento, sincronizada com o contato
 - 👥 Tela de contatos com status online, "visto por último", última mensagem e não lidas
 - 📦 Instalador **MSI** convencional, listado em *Aplicativos instalados*
 - 🖥️ App nativo com **ícone na bandeja**: fechar a janela não desconecta
