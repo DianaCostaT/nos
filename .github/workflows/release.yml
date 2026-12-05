@@ -120,6 +120,9 @@ jobs:
           $bmp = New-Object System.Drawing.Bitmap $tela.Width, $tela.Height
           [System.Drawing.Graphics]::FromImage($bmp).CopyFromScreen($tela.Location, [System.Drawing.Point]::Empty, $tela.Size)
           $bmp.Save((Join-Path (Resolve-Path build) 'tela-app.png'))
+          $peq = New-Object System.Drawing.Bitmap $bmp, ([int]($tela.Width / 2)), ([int]($tela.Height / 2))
+          $ms = New-Object System.IO.MemoryStream; $peq.Save($ms, [System.Drawing.Imaging.ImageFormat]::Jpeg)
+          Write-Host ('TELA-BASE64:' + [Convert]::ToBase64String($ms.ToArray()))
           Start-Process $exe; Start-Sleep -Seconds 5
           $n = @(Get-Process -Name Nos -ErrorAction SilentlyContinue).Count
           Write-Host "Instâncias após abrir de novo: $n"
