@@ -46,7 +46,8 @@ input,textarea{font:inherit;color:var(--text)}
 .hidden{display:none!important}
 
 /* ---------- Setup ---------- */
-#setup{position:fixed;inset:0;display:grid;place-items:center;padding:20px}
+#auth{position:fixed;inset:0;display:flex;overflow-y:auto;padding:20px}
+#auth .card{margin:auto}
 .card{width:min(420px,100%);border-radius:28px;padding:34px 30px}
 .logo{width:64px;height:64px;border-radius:18px;margin:0 auto 14px;display:grid;place-items:center;
   background:var(--accent);box-shadow:0 8px 30px color-mix(in srgb,var(--a1) 45%,transparent)}
@@ -227,6 +228,32 @@ footer{position:relative}
 #modal p{font-size:13.5px;color:var(--muted);line-height:1.5}
 #modal .row2{display:flex;gap:10px;margin-top:18px}
 #modal .row2 .btn{margin-top:0}
+/* telas: início e conversa */
+.view{display:flex;flex-direction:column;flex:1;min-height:0;position:relative}
+.homehead{display:flex;align-items:center;gap:12px;padding:14px 18px;border-bottom:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06)}
+.avatar.me{background:rgba(255,255,255,.2)}
+.home-body{flex:1;overflow-y:auto;padding:20px 18px}
+.section-title{font-size:11.5px;text-transform:uppercase;letter-spacing:1.2px;color:var(--muted);margin:2px 6px 10px}
+.contact{width:100%;display:flex;gap:14px;align-items:center;padding:14px 16px;border-radius:18px;text-align:left;
+  background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);transition:.15s}
+.contact:hover{background:rgba(255,255,255,.18);transform:translateY(-1px)}
+.contact .avatar{width:54px;height:54px;font-size:22px}
+.contact .avatar .dot{width:15px;height:15px}
+.cinfo{flex:1;min-width:0}
+.crow{display:flex;justify-content:space-between;gap:10px;align-items:center}
+.crow b{font-size:15.5px}
+.crow small{font-size:12px;color:var(--muted);flex:none}
+#cPreview{font-size:13px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:2px}
+.badge{font-style:normal;min-width:22px;height:22px;padding:0 7px;border-radius:11px;background:var(--accent);font-size:12px;font-weight:700;display:grid;place-items:center;flex:none}
+.cstatus{font-size:12px;margin-top:4px;display:block;color:var(--muted)}
+.cstatus.on{color:#62f2a0}
+.cstatus.typing{color:#fff;font-style:italic}
+.center{text-align:center}
+.err{color:#ffc2cf;font-size:13px;min-height:18px;margin-top:10px}
+.linkbtn{display:block;margin:14px auto 0;font-size:13px;color:var(--muted);text-decoration:underline;text-underline-offset:3px}
+.linkbtn:hover{color:#fff}
+.btn:disabled{opacity:.6;cursor:wait;transform:none}
+#modal label{margin-top:12px}
 #toast{position:fixed;left:50%;bottom:110px;transform:translateX(-50%);padding:10px 18px;border-radius:14px;font-size:13.5px;z-index:60;transition:.3s;opacity:0;pointer-events:none}
 #toast.show{opacity:1}
 </style>
@@ -234,24 +261,78 @@ footer{position:relative}
 <body>
 <div class="bg"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div></div>
 
-<!-- ============ CONFIGURAÇÃO INICIAL ============ -->
-<section id="setup" class="hidden">
-  <div class="card glass">
+<!-- ============ CONTA / LOGIN ============ -->
+<section id="auth" class="hidden">
+  <div class="card glass hidden" id="setupCard">
     <div class="logo"><svg width="34" height="34" viewBox="0 0 64 64"><path d="M32 52s-18-10.5-18-23a10 10 0 0 1 18-6.2A10 10 0 0 1 50 29c0 12.5-18 23-18 23z" fill="#fff"/></svg></div>
     <h1>Nós</h1>
-    <p class="sub">Um cantinho só de vocês dois para links, fotos e vídeos.</p>
-    <label for="sName">Seu nome</label>
-    <input id="sName" class="field" placeholder="Ex.: Ana" maxlength="30" autocomplete="off">
-    <label for="sCode">Código secreto do casal</label>
-    <input id="sCode" class="field" type="password" placeholder="Uma frase que só vocês sabem" autocomplete="off">
-    <p class="hint">🔒 Os dois precisam digitar <b>exatamente o mesmo código</b>. Use algo longo (ex.: <i>nosso-primeiro-cafe-em-2023-na-praia</i>). É ele que conecta vocês e impede outras pessoas de entrar.</p>
-    <button class="btn" id="sGo">Entrar</button>
+    <p class="sub">Crie sua conta neste computador</p>
+    <p class="hint hidden" id="migrNote" style="margin-bottom:6px">🔐 Encontrei o código de pareamento que você já usa. Ele será mantido e passa a ficar protegido pela sua senha.</p>
+    <label for="sUser">Usuário</label>
+    <input id="sUser" class="field" placeholder="Seu nome (o contato vê este nome)" maxlength="30" autocomplete="off">
+    <label for="sPass">Senha</label>
+    <input id="sPass" class="field" type="password" placeholder="Mínimo de 6 caracteres" autocomplete="new-password">
+    <label for="sPass2">Confirmar senha</label>
+    <input id="sPass2" class="field" type="password" autocomplete="new-password">
+    <div id="codeWrap">
+      <label for="sCode">Código de pareamento</label>
+      <input id="sCode" class="field" type="password" placeholder="O mesmo código nos dois computadores" autocomplete="off">
+      <p class="hint">🔒 Os dois computadores precisam usar <b>exatamente o mesmo código</b> (mínimo de 8 caracteres). É ele que conecta vocês e impede outras pessoas de entrar.</p>
+    </div>
+    <p class="err" id="sErr"></p>
+    <button class="btn" id="sGo">Criar conta</button>
+  </div>
+
+  <div class="card glass hidden" id="loginCard">
+    <div class="logo"><svg width="34" height="34" viewBox="0 0 64 64"><path d="M32 52s-18-10.5-18-23a10 10 0 0 1 18-6.2A10 10 0 0 1 50 29c0 12.5-18 23-18 23z" fill="#fff"/></svg></div>
+    <h1>Nós</h1>
+    <p class="sub">Entre para continuar</p>
+    <label for="lUser">Usuário</label>
+    <input id="lUser" class="field" maxlength="30" autocomplete="username">
+    <label for="lPass">Senha</label>
+    <input id="lPass" class="field" type="password" autocomplete="current-password">
+    <p class="err" id="lErr"></p>
+    <button class="btn" id="lGo">Entrar</button>
+    <button class="linkbtn" id="lForgot">Esqueci minha senha</button>
   </div>
 </section>
 
 <!-- ============ APP ============ -->
 <section id="app" class="glass hidden">
+  <div id="updBar" class="updbar hidden"></div>
+
+  <!-- tela inicial: contatos -->
+  <div id="homeView" class="view">
+    <div class="homehead">
+      <div class="avatar me" id="meAvatar">?</div>
+      <div class="who"><b id="meName"></b><span>Você</span></div>
+      <button class="iconbtn" id="homeSettings" title="Configurações">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      </button>
+      <button class="iconbtn" id="lockBtn" title="Sair da conta">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+      </button>
+    </div>
+    <div class="home-body">
+      <div class="section-title">Contatos</div>
+      <button class="contact" id="contactCard">
+        <div class="avatar" id="cAvatar">?<i class="dot" id="cDot"></i></div>
+        <div class="cinfo">
+          <div class="crow"><b id="cName">Contato</b><small id="cTime"></small></div>
+          <div class="crow"><span id="cPreview"></span><i class="badge hidden" id="cBadge"></i></div>
+          <span class="cstatus" id="cStatus">Conectando…</span>
+        </div>
+      </button>
+      <p class="hint center" id="homeHint" style="margin-top:16px"></p>
+    </div>
+  </div>
+
+  <!-- conversa -->
+  <div id="chatView" class="view hidden">
   <header>
+    <button class="iconbtn" id="backBtn" title="Voltar para contatos">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+    </button>
     <div class="avatar" id="pAvatar">♥<i class="dot" id="pDot"></i></div>
     <div class="who"><b id="pName">Aguardando…</b><span id="pStatus">Conectando…</span></div>
     <button class="iconbtn" id="openGallery" title="Galeria (fotos, vídeos e links)">
@@ -262,7 +343,6 @@ footer{position:relative}
     </button>
   </header>
 
-  <div id="updBar" class="updbar hidden"></div>
   <div id="messages"></div>
   <div id="typing"></div>
 
@@ -296,6 +376,7 @@ footer{position:relative}
   </footer>
 
   <div id="drop" class="hidden"><div>📥<br>Solte aqui para enviar</div></div>
+  </div><!-- /chatView -->
 
   <!-- Galeria -->
   <aside class="drawer" id="gallery">
@@ -312,9 +393,9 @@ footer{position:relative}
   <aside class="drawer" id="settings">
     <div class="drawer-head"><b>Configurações</b><button class="iconbtn" data-close>✕</button></div>
     <div class="drawer-body settings">
-      <label>Seu nome</label>
+      <label>Usuário (nome que o contato vê)</label>
       <input id="cfgName" class="field" maxlength="30">
-      <button class="btn ghost" id="saveName">Salvar nome</button>
+      <button class="btn ghost" id="saveName">Salvar</button>
       <label>Tema</label>
       <div class="themes" id="themes"></div>
       <label>GIFs (GIPHY)</label>
@@ -330,7 +411,10 @@ footer{position:relative}
       <button class="btn ghost" id="reconnect">🔄 Reconectar agora</button>
       <label>Zona de perigo</label>
       <button class="btn danger" id="clearHistory">🗑️ Apagar histórico deste computador</button>
-      <button class="btn danger" id="logout">🚪 Trocar código / sair</button>
+      <label>Conta</label>
+      <button class="btn ghost" id="changePass">🔑 Alterar senha</button>
+      <button class="btn ghost" id="changeCode">🔗 Trocar código de pareamento</button>
+      <button class="btn ghost" id="logout">🔒 Sair da conta</button>
       <p class="hint" style="margin-top:18px">As mensagens e arquivos ficam guardados apenas nos computadores de vocês dois. Os envios são diretos (ponto a ponto) e criptografados.</p>
     </div>
   </aside>
@@ -352,7 +436,7 @@ const $ = s => document.querySelector(s);
 const CHUNK = 64 * 1024;
 const MAX_BUFFER = 4 * 1024 * 1024;
 const PROTO = 1;
-const APP_VERSION = '1.2.0';
+const APP_VERSION = '1.3.0';
 const REPO = 'DianaCostaT/nos';
 const RAW = `https://raw.githubusercontent.com/${REPO}/main/`;
 
@@ -392,10 +476,57 @@ const dbGet = id => new Promise(res=>{ const r=tx().get(id); r.onsuccess=()=>res
 const dbAll = () => new Promise(res=>{ const r=tx().index('ts').getAll(); r.onsuccess=()=>res(r.result||[]); r.onerror=()=>res([]); });
 const dbClear = () => new Promise(res=>{ const r=tx('readwrite').clear(); r.onsuccess=()=>res(); });
 
+/* ---------- conta local (senha) ----------
+   A senha nunca é guardada. Dela derivamos (PBKDF2-SHA256) um verificador e uma chave AES-GCM
+   que cifra o código de pareamento. Sem a senha, o app não consegue se conectar. */
+const session = { code: null, key: null };
+const b64 = buf => { let s = ''; new Uint8Array(buf).forEach(c => s += String.fromCharCode(c)); return btoa(s); };
+const unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+const PBKDF2_ITER = 210000;
+async function deriveKeys(pass, salt, iter = PBKDF2_ITER){
+  const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pass), 'PBKDF2', false, ['deriveBits']);
+  const bits = new Uint8Array(await crypto.subtle.deriveBits({ name:'PBKDF2', hash:'SHA-256', salt, iterations:iter }, base, 512));
+  return { verifier: b64(bits.slice(0, 32)), key: await crypto.subtle.importKey('raw', bits.slice(32), 'AES-GCM', false, ['encrypt','decrypt']) };
+}
+async function seal(key, obj){
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const ct = await crypto.subtle.encrypt({ name:'AES-GCM', iv }, key, new TextEncoder().encode(JSON.stringify(obj)));
+  return { iv: b64(iv), ct: b64(ct) };
+}
+async function unseal(key, box){
+  const pt = await crypto.subtle.decrypt({ name:'AES-GCM', iv: unb64(box.iv) }, key, unb64(box.ct));
+  return JSON.parse(new TextDecoder().decode(pt));
+}
+const acct = {
+  get(){ try { return JSON.parse(localStorage.getItem('nos.account')); } catch { return null; } },
+  set(v){ localStorage.setItem('nos.account', JSON.stringify(v)); },
+};
+async function saveAccount(user, pass, code){
+  const salt = crypto.getRandomValues(new Uint8Array(16));
+  const { verifier, key } = await deriveKeys(pass, salt);
+  acct.set({ user, salt: b64(salt), iter: PBKDF2_ITER, verifier, vault: await seal(key, { code }), codeCheck: await sha256('nos-check:' + code) });
+  localStorage.setItem('nos.name', user);
+  localStorage.removeItem('nos.code');           // remove o código em texto puro das versões antigas
+  session.code = code; session.key = key;
+}
+async function checkLogin(user, pass){
+  const a = acct.get();
+  if (!a || user.trim().toLowerCase() !== a.user.trim().toLowerCase()) return null;
+  const { verifier, key } = await deriveKeys(pass, unb64(a.salt), a.iter || PBKDF2_ITER);
+  if (verifier !== a.verifier) return null;
+  return { key, code: (await unseal(key, a.vault)).code };
+}
+// bloqueio progressivo depois de várias senhas erradas
+const lockout = {
+  get(){ try { return JSON.parse(localStorage.getItem('nos.fail')) || { n:0, until:0 }; } catch { return { n:0, until:0 }; } },
+  fail(){ const f = this.get(); f.n++; if (f.n >= 5) f.until = Date.now() + Math.min(300, 30 * 2 ** (f.n - 5)) * 1000; localStorage.setItem('nos.fail', JSON.stringify(f)); return f; },
+  reset(){ localStorage.removeItem('nos.fail'); },
+};
+
 /* ---------- configuração ---------- */
 const cfg = {
   get name(){ return localStorage.getItem('nos.name')||''; }, set name(v){ localStorage.setItem('nos.name',v); },
-  get code(){ return localStorage.getItem('nos.code')||''; }, set code(v){ localStorage.setItem('nos.code',v); },
+  get code(){ return session.code || ''; },
   get partner(){ return localStorage.getItem('nos.partner')||''; }, set partner(v){ localStorage.setItem('nos.partner',v); },
   get theme(){ return localStorage.getItem('nos.theme')||'aurora'; }, set theme(v){ localStorage.setItem('nos.theme',v); },
   get giphy(){ return localStorage.getItem('nos.giphy')||''; }, set giphy(v){ localStorage.setItem('nos.giphy',v); },
@@ -412,10 +543,57 @@ let ids = {}, authToken = '', retryTimer = null, sending = false, again = false,
 const inFlight = new Set();
 const incoming = new Map(); // arquivos chegando: id -> {meta, parts, got}
 
+const presence = { state: 'wait', typing: false };
 function setStatus(state, text){
+  presence.state = state;
+  if (state === 'on') localStorage.setItem('nos.lastSeen', Date.now());
   $('#pDot').className = 'dot ' + (state==='on'?'on':state==='wait'?'wait':'');
   $('#pStatus').textContent = text;
   $('#connInfo').textContent = 'Estado: ' + text + (role ? ` · papel ${role.toUpperCase()}` : '');
+  renderPresence();
+}
+function lastSeenText(){
+  const t = +localStorage.getItem('nos.lastSeen');
+  if (!t) return '';
+  const d = fmtDay(t);
+  return 'Visto por último ' + (d === 'Hoje' ? 'hoje' : d === 'Ontem' ? 'ontem' : 'em ' + d) + ' às ' + fmtTime(t);
+}
+function renderPresence(){
+  const st = $('#cStatus'), dot = $('#cDot');
+  dot.className = 'dot ' + (presence.state==='on'?'on':presence.state==='wait'?'wait':'');
+  st.className = 'cstatus';
+  if (presence.state === 'on' && presence.typing) { st.textContent = 'digitando…'; st.classList.add('typing'); }
+  else if (presence.state === 'on') { st.textContent = '● Online agora'; st.classList.add('on'); }
+  else st.textContent = lastSeenText() || (presence.state === 'wait' ? 'Conectando…' : 'Offline');
+  $('#homeHint').textContent = cfg.partner ? '' : 'Aguardando o outro computador entrar com o mesmo código de pareamento.';
+}
+const initial = n => (n || '').trim() ? n.trim()[0].toUpperCase() : '?';
+const unreadCount = { get(){ return +localStorage.getItem('nos.unread') || 0; }, set(n){ localStorage.setItem('nos.unread', n); updateBadge(); } };
+function updateBadge(){
+  const n = unreadCount.get(), b = $('#cBadge');
+  b.textContent = n > 99 ? '99+' : n; b.classList.toggle('hidden', !n);
+  document.title = n ? `(${n}) Nós` : 'Nós';
+}
+function bumpUnread(){ if (!(view === 'chat' && document.hasFocus())) unreadCount.set(unreadCount.get() + 1); scheduleHome(); }
+const dbLast = () => new Promise(res => { const r = tx().index('ts').openCursor(null, 'prev'); r.onsuccess = () => res(r.result ? r.result.value : null); r.onerror = () => res(null); });
+let homeT;
+const scheduleHome = () => { clearTimeout(homeT); homeT = setTimeout(refreshHome, 120); };
+async function refreshHome(){
+  $('#meName').textContent = cfg.name; $('#meAvatar').textContent = initial(cfg.name);
+  $('#cName').textContent = cfg.partner || 'Contato';
+  $('#cAvatar').firstChild.textContent = initial(cfg.partner);
+  const last = db ? await dbLast() : null;
+  $('#cPreview').textContent = last ? (last.from === 'me' ? 'Você: ' : '') + kindLabel(last).replace(/\s+/g, ' ') : 'Nenhuma mensagem ainda';
+  $('#cTime').textContent = last ? (fmtDay(last.ts) === 'Hoje' ? fmtTime(last.ts) : fmtDay(last.ts)) : '';
+  updateBadge(); renderPresence();
+}
+let view = 'home';
+function showView(v){
+  view = v; closePops();
+  $('#homeView').classList.toggle('hidden', v !== 'home');
+  $('#chatView').classList.toggle('hidden', v !== 'chat');
+  if (v === 'chat') { unreadCount.set(0); const box = $('#messages'); box.scrollTop = box.scrollHeight; $('#input').focus(); }
+  else { closeDrawers(); refreshHome(); }
 }
 
 async function startNetwork(){
@@ -433,7 +611,7 @@ function tryRole(r){
   const p = new Peer(ids[r], { debug: 0 });
   peer = p;
   p.on('open', () => {
-    if (role === 'a') { setStatus('wait', 'Aguardando ' + (cfg.partner||'seu amor') + ' ficar online…'); }
+    if (role === 'a') { setStatus('wait', 'Aguardando ' + (cfg.partner||'o contato') + ' ficar online…'); }
     else { connectToPartner(); }
   });
   p.on('connection', c => { if (role==='a') attachConn(c); else c.close(); });
@@ -445,7 +623,7 @@ function tryRole(r){
       else { setStatus('wait','Este código já está aberto em outro lugar. Tentando novamente…'); scheduleRetry(()=>tryRole('a'), 6000); }
     } else if (err.type === 'peer-unavailable') {
       // parceira(o) offline -> o papel B tenta virar A (caso o A tenha fechado)
-      setStatus('off', (cfg.partner||'Seu amor') + ' está offline');
+      setStatus('off', (cfg.partner||'O contato') + ' está offline');
       scheduleRetry(()=>tryRole('a'), 7000);
     } else if (['network','server-error','socket-error','socket-closed'].includes(err.type)) {
       setStatus('off','Sem conexão com a internet. Tentando de novo…');
@@ -465,7 +643,7 @@ function cleanupPeer(){
 }
 
 function connectToPartner(){
-  setStatus('wait','Procurando ' + (cfg.partner||'seu amor') + '…');
+  setStatus('wait','Procurando ' + (cfg.partner||'o contato') + '…');
   const c = peer.connect(ids.a, { reliable: true, serialization: 'raw' });
   attachConn(c);
   // se não abrir em 20s (ex.: sessão antiga presa), recomeça
@@ -490,10 +668,10 @@ function onConnLost(c){
   if (conn !== c) return;
   conn = null; ready = false; sending = false;
   incoming.clear();
-  setStatus('off', (cfg.partner||'Seu amor') + ' ficou offline');
+  setStatus('off', (cfg.partner||'O contato') + ' ficou offline');
   $('#typing').textContent = '';
   if (role === 'b') scheduleRetry(()=>tryRole('a'), 3000);
-  else setStatus('wait', 'Aguardando ' + (cfg.partner||'seu amor') + ' ficar online…');
+  else setStatus('wait', 'Aguardando ' + (cfg.partner||'o contato') + ' ficar online…');
 }
 
 function sendHello(c){ if (c._hello) return; c._hello = true; c.send(JSON.stringify({ t:'hello', auth: authToken, name: cfg.name, v: PROTO, giphy: cfg.giphy })); }
@@ -522,7 +700,7 @@ async function onData(d, c){
           const rec = m.kind === 'gif'
             ? { id:m.id, from:'them', kind:'gif', url:m.url, w:m.w, h:m.h, ts:m.ts, status:'got' }
             : { id:m.id, from:'them', kind:'text', text:m.text, ts:m.ts, status:'got' };
-          await dbPut(rec); addMessage(rec); notify(cfg.partner||'Nova mensagem', kindLabel(rec));
+          await dbPut(rec); addMessage(rec); bumpUnread(); notify(cfg.partner||'Nova mensagem', kindLabel(rec));
         }
         sendJSON({ t:'ack', id:m.id }); break;
       }
@@ -538,7 +716,7 @@ async function onData(d, c){
         const rec = { id:m.id, from:'them', kind:'file', name:f.meta.name, mime:f.meta.mime, size:blob.size, caption:f.meta.caption||'', ts:f.meta.ts, status:'got', blob };
         await dbPut(rec);
         const el = document.querySelector(`[data-id="${m.id}"]`); if (el) el.remove();
-        addMessage(rec);
+        addMessage(rec); bumpUnread();
         notify(cfg.partner||'Novo arquivo', kindLabel(rec));
         sendJSON({ t:'ack', id:m.id }); break;
       }
@@ -629,8 +807,8 @@ async function sendCurrent(){
     const rec = { id:uid(), from:'me', kind:'text', text, ts:now, status:'pending' };
     await dbPut(rec); addMessage(rec);
   }
-  if (!ready) toast('Vai ser entregue assim que ' + (cfg.partner||'seu amor') + ' ficar online 💌');
-  flushQueue();
+  if (!ready) toast('Vai ser entregue quando ' + (cfg.partner||'o contato') + ' ficar online');
+  scheduleHome(); flushQueue();
 }
 
 function addFiles(list){
@@ -737,7 +915,7 @@ async function renderAll(){
   const box = $('#messages'); box.innerHTML = ''; lastDay = '';
   const all = await dbAll();
   if (!all.length) {
-    box.innerHTML = `<div class="empty"><div class="big">💞</div>Nenhuma mensagem ainda.<br>Mande um oi, um link, uma foto ou arraste um vídeo aqui.</div>`;
+    box.innerHTML = `<div class="empty"><div class="big">💬</div>Nenhuma mensagem ainda.<br>Mande um oi, um link, uma foto ou arraste um vídeo aqui.</div>`;
   }
   all.forEach(m => addMessage(m, false));
   box.scrollTop = box.scrollHeight;
@@ -745,14 +923,16 @@ async function renderAll(){
 }
 function updatePartnerHeader(){
   const n = cfg.partner;
-  $('#pName').textContent = n || 'Seu amor';
-  $('#pAvatar').firstChild.textContent = n ? n.trim()[0].toUpperCase() : '♥';
+  $('#pName').textContent = n || 'Contato';
+  $('#pAvatar').firstChild.textContent = initial(n);
+  scheduleHome();
 }
 
 let typingT, lastTypingSent = 0;
 function showTyping(){
-  $('#typing').textContent = (cfg.partner || 'Seu amor') + ' está digitando…';
-  clearTimeout(typingT); typingT = setTimeout(() => $('#typing').textContent = '', 3000);
+  $('#typing').textContent = (cfg.partner || 'O contato') + ' está digitando…';
+  presence.typing = true; renderPresence();
+  clearTimeout(typingT); typingT = setTimeout(() => { $('#typing').textContent = ''; presence.typing = false; renderPresence(); }, 3000);
 }
 
 /* ---------- notificações e som ---------- */
@@ -769,17 +949,15 @@ function beep(){
     });
   } catch {}
 }
-let unread = 0;
 function notify(title, body){
   beep();
   if (document.hasFocus()) return;
-  unread++; document.title = `(${unread}) Nós`;
   if ('Notification' in window && Notification.permission === 'granted') {
     const n = new Notification(title, { body: String(body).slice(0, 120), silent: true });
-    n.onclick = () => { window.focus(); n.close(); };
+    n.onclick = () => { window.focus(); if (session.code) showView('chat'); n.close(); };
   }
 }
-window.addEventListener('focus', () => { unread = 0; document.title = 'Nós'; });
+window.addEventListener('focus', () => { if (view === 'chat' && session.code) unreadCount.set(0); });
 
 /* ---------- galeria ---------- */
 let galleryTab = 'media';
@@ -804,7 +982,7 @@ async function renderGallery(){
     links.forEach(({u, m}) => {
       const r = document.createElement('a'); r.className = 'row'; r.href = u; r.target = '_blank'; r.rel = 'noopener noreferrer';
       r.style.color = '#fff'; r.style.textDecoration = 'none';
-      r.innerHTML = `<span class="lic">🔗</span><div><b>${esc(host(u))}</b><small>${esc(u)}</small><small>${m.from==='me'?'Você':esc(cfg.partner||'Seu amor')} · ${fmtDay(m.ts)} ${fmtTime(m.ts)}</small></div>`;
+      r.innerHTML = `<span class="lic">🔗</span><div><b>${esc(host(u))}</b><small>${esc(u)}</small><small>${m.from==='me'?'Você':esc(cfg.partner||'O contato')} · ${fmtDay(m.ts)} ${fmtTime(m.ts)}</small></div>`;
       l.append(r);
     });
   } else {
@@ -868,7 +1046,7 @@ function renderThemes(){
 const EMOJIS = {
   '🕘': ['Recentes', ''],
   '😀': ['Carinhas', '😀 😃 😄 😁 😆 😅 🤣 😂 🙂 🙃 😉 😊 😇 🥰 😍 🤩 😘 😗 ☺️ 😚 😙 🥲 😋 😛 😜 🤪 😝 🤑 🤗 🤭 🫢 🫣 🤫 🤔 🫡 🤐 🤨 😐 😑 😶 🫥 😏 😒 🙄 😬 😮‍💨 🤥 😌 😔 😪 🤤 😴 😷 🤒 🤕 🤢 🤮 🤧 🥵 🥶 🥴 😵 😵‍💫 🤯 🤠 🥳 🥸 😎 🤓 🧐 😕 🫤 😟 🙁 ☹️ 😮 😯 😲 😳 🥺 🥹 😦 😧 😨 😰 😥 😢 😭 😱 😖 😣 😞 😓 😩 😫 🥱 😤 😡 😠 🤬 😈 👿 💀 💩 🤡 👻 👽 🤖 😺 😸 😹 😻 😼 😽 🙀 😿 😾'],
-  '❤️': ['Amor', '❤️ 🧡 💛 💚 💙 💜 🖤 🤍 🤎 🩷 🩵 🩶 ❤️‍🔥 ❤️‍🩹 💔 ❣️ 💕 💞 💓 💗 💖 💘 💝 💟 💌 💋 😘 😍 🥰 😻 💑 👩‍❤️‍👨 👨‍❤️‍👨 👩‍❤️‍👩 💏 👩‍❤️‍💋‍👨 🌹 🥀 🌷 💐 🌸 🍫 🧸 💍 💎 🔐 🫶 💒 🏩 🌙 ⭐ ✨ 🌟 🎀 🎁'],
+  '❤️': ['Corações', '❤️ 🧡 💛 💚 💙 💜 🖤 🤍 🤎 🩷 🩵 🩶 ❤️‍🔥 ❤️‍🩹 💔 ❣️ 💕 💞 💓 💗 💖 💘 💝 💟 💌 💋 😘 😍 🥰 😻 💑 👩‍❤️‍👨 👨‍❤️‍👨 👩‍❤️‍👩 💏 👩‍❤️‍💋‍👨 🌹 🥀 🌷 💐 🌸 🍫 🧸 💍 💎 🔐 🫶 💒 🏩 🌙 ⭐ ✨ 🌟 🎀 🎁'],
   '👋': ['Gestos', '👋 🤚 🖐️ ✋ 🖖 🫱 🫲 👌 🤌 🤏 ✌️ 🤞 🫰 🤟 🤘 🤙 👈 👉 👆 👇 ☝️ 🫵 👍 👎 ✊ 👊 🤛 🤜 👏 🙌 🫶 👐 🤲 🤝 🙏 ✍️ 💅 🤳 💪 🦵 🦶 👂 👃 🧠 👀 👁️ 👅 👄 🙋 🙆 🙅 🤷 🤦 🙇 💁 🙎 🧏'],
   '🐶': ['Animais e natureza', '🐶 🐱 🐭 🐹 🐰 🦊 🐻 🐼 🐻‍❄️ 🐨 🐯 🦁 🐮 🐷 🐸 🐵 🙈 🙉 🙊 🐔 🐧 🐦 🐤 🦆 🦅 🦉 🦇 🐺 🐴 🦄 🐝 🦋 🐌 🐞 🐢 🐍 🦖 🐙 🦑 🦀 🐠 🐬 🐳 🦈 🦭 🐊 🦒 🐘 🦔 🐾 🌵 🎄 🌲 🌴 🌱 🌿 🍀 🍁 🍂 🍄 🌺 🌻 🌼 🌞 🌝 🌚 🌈 ☀️ ⛅ 🌧️ ⛈️ ❄️ ☃️ 🔥 💧 🌊'],
   '🍕': ['Comida', '🍏 🍎 🍐 🍊 🍋 🍌 🍉 🍇 🍓 🫐 🍒 🍑 🥭 🍍 🥥 🥝 🍅 🥑 🌽 🥕 🥐 🍞 🧀 🥚 🍳 🥞 🧇 🥓 🍔 🍟 🍕 🌭 🥪 🌮 🌯 🥗 🍝 🍜 🍲 🍣 🍱 🥟 🍤 🍙 🍚 🍦 🍧 🍨 🍩 🍪 🎂 🍰 🧁 🍫 🍬 🍭 🍮 🍯 🍿 ☕ 🍵 🧋 🥤 🧃 🍺 🍻 🥂 🍷 🍸 🍹 🍾'],
@@ -962,7 +1140,7 @@ async function sendGif(url, w, h){
   closePops();
   const rec = { id:uid(), from:'me', kind:'gif', url, w, h, ts:Date.now(), status:'pending' };
   await dbPut(rec); addMessage(rec);
-  if (!ready) toast('Vai ser entregue assim que ' + (cfg.partner||'seu amor') + ' ficar online 💌');
+  if (!ready) toast('Vai ser entregue assim que ' + (cfg.partner||'o contato') + ' ficar online');
   flushQueue();
 }
 
@@ -991,7 +1169,11 @@ async function checkUpdate(manual = false){
   const info = $('#verInfo');
   if (manual) info.textContent = `Versão instalada: ${APP_VERSION} · procurando…`;
   try {
-    const ver = (await fetchText('VERSION')).trim();
+    const rel = await fetch(`https://api.github.com/repos/${REPO}/releases/latest`, { cache:'no-store', headers:{ Accept:'application/vnd.github+json' } });
+    if (!rel.ok) throw new Error('HTTP ' + rel.status);
+    const j = await rel.json();
+    if (!(j.assets || []).some(x => /\.msi$/i.test(x.name))) throw new Error('release sem instalador');
+    const ver = String(j.tag_name || '').replace(/^v/, '');
     if (!/^[0-9]+\.[0-9]+\.[0-9]+$/.test(ver)) throw new Error('versão inválida');
     localStorage.setItem('nos.lastCheck', Date.now());
     if (cmpVer(ver, APP_VERSION) > 0) {
@@ -1024,6 +1206,21 @@ function showUpdBar(){
   $('#updDetails').onclick = askUpdate;
   $('#updLater').onclick = () => { localStorage.setItem('nos.skip', upd.ver); b.classList.add('hidden'); };
 }
+function formModal(title, desc, fields, okLabel, onSubmit){
+  openModal(`<h3>${title}</h3><p>${desc}</p>` +
+    fields.map(f => `<label for="fm_${f.id}">${f.label}</label><input class="field" id="fm_${f.id}" type="${f.type || 'password'}" autocomplete="off">`).join('') +
+    `<p class="err" id="fmErr"></p><div class="row2"><button class="btn ghost" id="fmCancel">Cancelar</button><button class="btn" id="fmOk">${okLabel}</button></div>`);
+  const values = () => Object.fromEntries(fields.map(f => [f.id, $('#fm_' + f.id).value]));
+  const go = async () => {
+    const ok = $('#fmOk'); ok.disabled = true; $('#fmErr').textContent = '';
+    try { const err = await onSubmit(values()); if (err) $('#fmErr').textContent = err; else closeModal(); }
+    catch (e) { $('#fmErr').textContent = 'Erro: ' + e.message; }
+    ok.disabled = false;
+  };
+  $('#fmCancel').onclick = closeModal; $('#fmOk').onclick = go;
+  $('#modalCard').querySelectorAll('input').forEach(i => i.addEventListener('keydown', e => { if (e.key === 'Enter') go(); }));
+  setTimeout(() => { const i = $('#modalCard input'); i && i.focus(); }, 50);
+}
 function openModal(html){ $('#modalCard').innerHTML = html; $('#modal').classList.remove('hidden'); }
 function closeModal(){ $('#modal').classList.add('hidden'); }
 function askUpdate(){
@@ -1051,7 +1248,7 @@ function runUpdate(){
       <button id="updRetry">Tentar de novo</button>
       <button id="updManual">Baixar manualmente</button>`;
     $('#updRetry').onclick = runUpdate;
-    $('#updManual').onclick = () => window.open(`https://github.com/${REPO}/archive/refs/heads/main.zip`, '_blank');
+    $('#updManual').onclick = () => window.open(`https://github.com/${REPO}/releases/latest`, '_blank');
   }, 45000);
 }
 function initUpdates(){
@@ -1069,7 +1266,6 @@ function initUpdates(){
   $('#autoUpd').checked = cfg.autoUpd;
   $('#autoUpd').onchange = e => { cfg.autoUpd = e.target.checked; if (cfg.autoUpd) checkUpdate(); };
   $('#checkUpd').onclick = () => checkUpdate(true);
-  $('#modal').onclick = e => { if (e.target.id === 'modal') closeModal(); };
   if (cfg.autoUpd) {
     setTimeout(() => checkUpdate(), 4000);
     setInterval(() => { if (cfg.autoUpd) checkUpdate(); }, 6 * 60 * 60 * 1000);
@@ -1156,7 +1352,11 @@ function bindUI(){
   });
 
   // configurações
-  $('#saveName').onclick = () => { const n = $('#cfgName').value.trim(); if (!n) return; cfg.name = n; sendJSON({ t:'name', name:n }); toast('Nome salvo ✨'); };
+  $('#saveName').onclick = () => {
+    const n = $('#cfgName').value.trim(); if (!n) return;
+    cfg.name = n; const a = acct.get(); if (a) { a.user = n; acct.set(a); }
+    sendJSON({ t:'name', name:n }); refreshHome(); toast('Usuário salvo ✨');
+  };
   const sndLbl = () => $('#toggleSound').textContent = cfg.sound ? '🔔 Som: ligado' : '🔕 Som: desligado';
   sndLbl(); $('#toggleSound').onclick = () => { cfg.sound = !cfg.sound; sndLbl(); };
   $('#reconnect').onclick = () => { toast('Reconectando…'); tryRole('a'); };
@@ -1164,10 +1364,27 @@ function bindUI(){
     if (!confirm('Apagar todas as mensagens e arquivos DESTE computador? (O do outro continua igual.)')) return;
     await dbClear(); urls.forEach(u => URL.revokeObjectURL(u)); urls.clear(); renderAll(); toast('Histórico apagado');
   };
-  $('#logout').onclick = () => {
-    if (!confirm('Sair e trocar o código? O histórico deste computador será mantido.')) return;
-    cleanupPeer(); localStorage.removeItem('nos.code'); location.reload();
-  };
+  $('#logout').onclick = lockApp;
+  $('#lockBtn').onclick = lockApp;
+  $('#changePass').onclick = () => formModal('Alterar senha', 'O histórico e o pareamento continuam iguais.',
+    [{id:'cur', label:'Senha atual'}, {id:'n1', label:'Nova senha'}, {id:'n2', label:'Confirmar nova senha'}], 'Alterar',
+    async v => {
+      if (!(await checkLogin(acct.get().user, v.cur))) return 'Senha atual incorreta.';
+      if (v.n1.length < 6) return 'A nova senha precisa ter pelo menos 6 caracteres.';
+      if (v.n1 !== v.n2) return 'As senhas não conferem.';
+      await saveAccount(acct.get().user, v.n1, session.code); toast('Senha alterada ✓');
+    });
+  $('#changeCode').onclick = () => formModal('Trocar código de pareamento', 'Use quando os dois combinarem um código novo. Os dois computadores precisam trocar para o mesmo código.',
+    [{id:'cur', label:'Sua senha'}, {id:'code', label:'Novo código de pareamento'}], 'Trocar',
+    async v => {
+      if (!(await checkLogin(acct.get().user, v.cur))) return 'Senha incorreta.';
+      if (v.code.length < 8) return 'O código precisa ter pelo menos 8 caracteres.';
+      await saveAccount(acct.get().user, v.cur, v.code);
+      cleanupPeer(); startNetwork(); toast('Código trocado. Reconectando…');
+    });
+  $('#homeSettings').onclick = () => $('#openSettings').click();
+  $('#backBtn').onclick = () => showView('home');
+  $('#contactCard').onclick = () => showView('chat');
 
   // lightbox
   $('#lbClose').onclick = closeLightbox;
@@ -1177,35 +1394,89 @@ function bindUI(){
   initUpdates();
 }
 
-/* ---------- inicialização ---------- */
+/* ---------- inicialização e login ---------- */
+let uiBound = false;
+function showAuth(which){
+  $('#app').classList.add('hidden');
+  $('#auth').classList.remove('hidden');
+  $('#setupCard').classList.toggle('hidden', which !== 'setup');
+  $('#loginCard').classList.toggle('hidden', which !== 'login');
+}
+function showLogin(){
+  showAuth('login');
+  const a = acct.get(); $('#lUser').value = a ? a.user : ''; $('#lPass').value = ''; $('#lErr').textContent = '';
+  setTimeout(() => ($('#lUser').value ? $('#lPass') : $('#lUser')).focus(), 50);
+}
+function lockApp(){
+  cleanupPeer(); closeDrawers(); closePops(); closeModal();
+  session.code = null; session.key = null; presence.state = 'wait';
+  showLogin();
+}
+async function enterApp(){
+  $('#auth').classList.add('hidden');
+  try { if ('Notification' in window && Notification.permission === 'default') Notification.requestPermission(); } catch {}
+  $('#app').classList.remove('hidden');
+  if (!uiBound) { bindUI(); uiBound = true; }
+  await renderAll();
+  showView('home');
+  startNetwork();
+}
+function bindAuth(){
+  const legacy = localStorage.getItem('nos.code');
+  // criar conta
+  const create = async () => {
+    const u = $('#sUser').value.trim(), p1 = $('#sPass').value, p2 = $('#sPass2').value, code = legacy || $('#sCode').value;
+    const err = m => { $('#sErr').textContent = m; };
+    if (!u) return err('Digite um usuário.');
+    if (p1.length < 6) return err('A senha precisa ter pelo menos 6 caracteres.');
+    if (p1 !== p2) return err('As senhas não conferem.');
+    if (code.length < 8) return err('O código de pareamento precisa ter pelo menos 8 caracteres.');
+    const btn = $('#sGo'); btn.disabled = true; btn.textContent = 'Criando…';
+    try { await saveAccount(u, p1, code); enterApp(); }
+    catch (e) { err('Erro: ' + e.message); }
+    btn.disabled = false; btn.textContent = 'Criar conta';
+  };
+  $('#sGo').onclick = create;
+  ['#sUser','#sPass','#sPass2','#sCode'].forEach(id => $(id).addEventListener('keydown', e => { if (e.key === 'Enter') create(); }));
+  if (legacy) {
+    $('#migrNote').classList.remove('hidden'); $('#codeWrap').classList.add('hidden');
+    $('#sUser').value = localStorage.getItem('nos.name') || '';
+  }
+  // entrar
+  const login = async () => {
+    const f = lockout.get();
+    if (f.until > Date.now()) { $('#lErr').textContent = `Muitas tentativas. Aguarde ${Math.ceil((f.until - Date.now())/1000)} s.`; return; }
+    const btn = $('#lGo'); btn.disabled = true; btn.textContent = 'Entrando…'; $('#lErr').textContent = '';
+    try {
+      const r = await checkLogin($('#lUser').value, $('#lPass').value);
+      if (r) { lockout.reset(); session.key = r.key; session.code = r.code; $('#lPass').value = ''; enterApp(); }
+      else { const n = lockout.fail(); $('#lErr').textContent = 'Usuário ou senha incorretos.' + (n.until > Date.now() ? ' Aguarde um pouco para tentar de novo.' : ''); $('#lPass').select(); }
+    } catch (e) { $('#lErr').textContent = 'Erro: ' + e.message; }
+    btn.disabled = false; btn.textContent = 'Entrar';
+  };
+  $('#lGo').onclick = login;
+  ['#lUser','#lPass'].forEach(id => $(id).addEventListener('keydown', e => { if (e.key === 'Enter') login(); }));
+  // esqueci a senha: quem sabe o código de pareamento pode definir uma nova senha (o histórico é mantido)
+  $('#lForgot').onclick = () => formModal('Redefinir senha',
+    'Digite o código de pareamento usado neste computador e escolha uma nova senha. O histórico é mantido.',
+    [{id:'code', label:'Código de pareamento'}, {id:'n1', label:'Nova senha'}, {id:'n2', label:'Confirmar nova senha'}], 'Redefinir',
+    async v => {
+      const a = acct.get();
+      if (!a || a.codeCheck !== await sha256('nos-check:' + v.code)) return 'Código de pareamento incorreto.';
+      if (v.n1.length < 6) return 'A nova senha precisa ter pelo menos 6 caracteres.';
+      if (v.n1 !== v.n2) return 'As senhas não conferem.';
+      await saveAccount(a.user, v.n1, v.code); lockout.reset();
+      setTimeout(enterApp, 0);
+    });
+  $('#modal').onclick = e => { if (e.target.id === 'modal') closeModal(); };
+}
 async function boot(){
   applyTheme(cfg.theme);
   await openDB();
   try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch {}
-  if (!cfg.name || !cfg.code) {
-    $('#setup').classList.remove('hidden');
-    $('#sName').focus();
-    const go = async () => {
-      const n = $('#sName').value.trim(), c = $('#sCode').value;
-      if (!n) return toast('Digite seu nome');
-      if (c.length < 8) return toast('Use um código com pelo menos 8 caracteres');
-      cfg.name = n; cfg.code = c;
-      try { if ('Notification' in window && Notification.permission === 'default') await Notification.requestPermission(); } catch {}
-      $('#setup').classList.add('hidden'); startApp();
-    };
-    $('#sGo').onclick = go;
-    $('#sCode').addEventListener('keydown', e => { if (e.key === 'Enter') go(); });
-    $('#sName').addEventListener('keydown', e => { if (e.key === 'Enter') $('#sCode').focus(); });
-    return;
-  }
-  startApp();
-}
-async function startApp(){
-  $('#app').classList.remove('hidden');
-  bindUI();
-  await renderAll();
-  $('#input').focus();
-  startNetwork();
+  bindAuth();
+  if (acct.get()) showLogin();
+  else { showAuth('setup'); setTimeout(() => $('#sUser').value ? $('#sPass').focus() : $('#sUser').focus(), 50); }
 }
 window.addEventListener('beforeunload', () => { try { peer && peer.destroy(); } catch {} });
 boot();

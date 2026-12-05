@@ -1,10 +1,11 @@
 name: Publicar versão
 
-# Toda vez que algo for enviado para a branch main, o GitHub:
-#   1. lê o número no arquivo VERSION (ex.: 1.1.0)
-#   2. monta o Nos.zip
-#   3. cria (ou atualiza) a Release "v1.1.0" com o zip para baixar
-# Para lançar uma versão nova, basta mudar o número em VERSION.
+# A cada envio para a main (ou manualmente), numa máquina Windows do GitHub:
+#   1. confere se VERSION e APP_VERSION (app/Nos.html) são iguais
+#   2. compila o Nos.exe (abre o app numa janela própria do Edge)
+#   3. gera o Nos.msi com o WiX Toolset
+#   4. cria/atualiza a Release vX.Y.Z com o Nos.msi
+# O app instalado consulta a última Release para oferecer a atualização.
 on:
   push:
     branches: [main]
@@ -14,28 +15,63 @@ permissions:
   contents: write
 
 jobs:
-  release:
-    runs-on: ubuntu-latest
+  msi:
+    runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
 
-      - name: Ler versão
+      - name: Conferir versão
         id: v
-        run: echo "version=$(tr -d '[:space:]' < VERSION)" >> "$GITHUB_OUTPUT"
-
-      - name: Montar Nos.zip
+        shell: pwsh
         run: |
-          mkdir -p dist/Nos
-          cp -r app Instalar.bat Desinstalar.bat LEIA-ME.txt dist/Nos/
-          cd dist && zip -r Nos.zip Nos
+          $v = (Get-Content VERSION -Raw).Trim()
+          $m = Select-String -Path app/Nos.html -Pattern "APP_VERSION = '([0-9.]+)'"
+          $noApp = $m.Matches[0].Groups[1].Value
+          if ($v -ne $noApp) { throw "VERSION ($v) é diferente de APP_VERSION no Nos.html ($noApp)" }
+          "version=$v" >> $env:GITHUB_OUTPUT
+
+      - name: Compilar Nos.exe
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory build -Force | Out-Null
+          $csc = "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe"
+          & $csc /nologo /target:winexe /optimize+ /codepage:65001 /win32icon:app\Nos.ico `
+                 /r:System.Windows.Forms.dll /out:build\Nos.exe installer\Launcher.cs
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+
+      - name: Instalar WiX Toolset
+        shell: pwsh
+        run: |
+          dotnet tool install --global wix --version 5.0.2
+          wix extension add --global WixToolset.UI.wixext/5.0.2
+
+      - name: Gerar Nos.msi
+        shell: pwsh
+        working-directory: installer
+        run: |
+          wix build Nos.wxs -ext WixToolset.UI.wixext -culture pt-BR `
+            -d Version=${{ steps.v.outputs.version }} -o ..\build\Nos.msi
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          Get-Item ..\build\Nos.msi | Select-Object Name, Length
 
       - name: Publicar release
+        if: github.ref == 'refs/heads/main'
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v${{ steps.v.outputs.version }}
           name: Nós v${{ steps.v.outputs.version }}
           target_commitish: ${{ github.sha }}
-          files: dist/Nos.zip
+          files: build/Nos.msi
           make_latest: true
           body: |
-            **Como instalar ou atualizar:** baixe o **Nos.zip** abaixo, extraia e dê dois cliques em `Instalar.bat` (nos dois computadores). O histórico de mensagens é mantido.
+            **Instalar:** baixe o **Nos.msi** abaixo e dê dois cliques. Não precisa de administrador.
+            **Atualizar:** o app avisa sozinho quando há versão nova. Também dá para rodar o Nos.msi de novo; o histórico é mantido.
+            **Desinstalar:** Configurações do Windows › Aplicativos › Aplicativos instalados › Nós.
+
+            Novidades: veja o [CHANGELOG](https://github.com/DianaCostaT/nos/blob/main/CHANGELOG.md).
+
+      - name: Guardar artefatos
+        uses: actions/upload-artifact@v4
+        with:
+          name: Nos-${{ steps.v.outputs.version }}
+          path: build/

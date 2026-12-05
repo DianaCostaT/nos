@@ -1,6 +1,8 @@
-*.bat text eol=crlf
 *.ps1 text eol=crlf
-*.txt text eol=crlf
+*.cs  text eol=crlf
+*.wxs text eol=crlf
+*.rtf text eol=crlf
 *.html text eol=lf
 *.ico binary
 *.png binary
+*.bmp binary

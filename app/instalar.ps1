@@ -1,86 +1,58 @@
-﻿# Instalador do "Nós" (por usuário, sem precisar de administrador)
-# Uso normal: dois cliques em Instalar.bat
-# Uso pelo atualizador: instalar.ps1 -Silencioso  (sem perguntas, mantém as escolhas atuais)
+﻿# Ponte da instalação antiga (scripts, até a v1.2) para o instalador MSI.
+#
+# Quem está na v1.2 e clica em "Atualizar" roda este arquivo (o atualizador antigo baixa o
+# repositório e executa app\instalar.ps1 -Silencioso). Ele baixa o Nos.msi da última Release,
+# remove os atalhos/arquivos da instalação por scripts e instala o MSI. O histórico é mantido.
+#
+# Instalações novas: use o Nos.msi da página de Releases, não este arquivo.
 param([switch]$Silencioso)
 
 $ErrorActionPreference = 'Stop'
-$src  = Split-Path -Parent $MyInvocation.MyCommand.Path
+$ProgressPreference    = 'SilentlyContinue'
+
+$REPO = 'DianaCostaT/nos'
 $dest = Join-Path $env:LOCALAPPDATA 'Nos'
+$msi  = Join-Path $env:TEMP 'Nos-instalador.msi'
+$bkp  = Join-Path $env:TEMP ('nos-backup-' + [guid]::NewGuid().ToString('N'))
+$movidos = @()
 
 function Info([string]$m, [string]$cor = 'Gray') { if (-not $Silencioso) { Write-Host $m -ForegroundColor $cor } }
 
-Info ''
-Info '  Instalando o Nós...' 'Magenta'
-Info ''
+try {
+  [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+  Info '  Baixando o instalador do Nós...' 'Magenta'
+  Invoke-WebRequest -UseBasicParsing -Uri "https://github.com/$REPO/releases/latest/download/Nos.msi" -OutFile $msi
+  if ((Get-Item $msi).Length -lt 100KB) { throw 'O instalador ainda não está disponível. Tente de novo em alguns minutos.' }
 
-New-Item -ItemType Directory -Force -Path $dest | Out-Null
-foreach ($f in 'Nos.html', 'Nos.ico', 'desinstalar.ps1', 'atualizar.ps1') {
-  Copy-Item (Join-Path $src $f) $dest -Force
+  # atalhos da instalação antiga (o MSI cria os próprios)
+  foreach ($pasta in 'Desktop', 'Programs', 'Startup') {
+    $lnk = Join-Path ([Environment]::GetFolderPath($pasta)) 'Nós.lnk'
+    if (Test-Path $lnk) { Remove-Item $lnk -Force }
+  }
+
+  # arquivos antigos saem do caminho (com backup) para o MSI gravar os novos; a pasta perfil fica
+  New-Item -ItemType Directory -Path $bkp | Out-Null
+  foreach ($f in 'Nos.html', 'Nos.ico', 'atualizar.ps1', 'desinstalar.ps1') {
+    $alvo = Join-Path $dest $f
+    if (Test-Path $alvo) { Move-Item $alvo $bkp -Force; $movidos += $f }
+  }
+
+  Info '  Instalando...' 'Magenta'
+  $p = Start-Process -FilePath 'msiexec.exe' -Wait -PassThru -ArgumentList @(
+    '/i', "`"$msi`"", '/qn', '/norestart', '/l*v', "`"$dest\instalacao-msi.log`"")
+  if (@(0, 3010) -notcontains $p.ExitCode) { throw "O Windows Installer terminou com o código $($p.ExitCode)." }
+
+  Remove-Item $bkp -Recurse -Force -ErrorAction SilentlyContinue
+  Info '  Pronto! O Nós agora aparece em Configurações > Aplicativos.' 'Green'
+  Start-Process -FilePath (Join-Path $dest 'Nos.exe')
+  exit 0
 }
-
-# ---------- navegador ----------
-$candidatos = @(
-  "${env:ProgramFiles(x86)}\Microsoft\Edge\Application\msedge.exe",
-  "$env:ProgramFiles\Microsoft\Edge\Application\msedge.exe",
-  "$env:LOCALAPPDATA\Microsoft\Edge\Application\msedge.exe",
-  "$env:ProgramFiles\Google\Chrome\Application\chrome.exe",
-  "${env:ProgramFiles(x86)}\Google\Chrome\Application\chrome.exe",
-  "$env:LOCALAPPDATA\Google\Chrome\Application\chrome.exe"
-)
-$navegador = $candidatos | Where-Object { $_ -and (Test-Path $_) } | Select-Object -First 1
-if (-not $navegador) {
-  Info 'Não encontrei o Microsoft Edge nem o Google Chrome. Instale um deles e rode de novo.' 'Red'
-  if (-not $Silencioso) { Read-Host 'Pressione Enter para sair' }
+catch {
+  # devolve os arquivos antigos para a versão anterior continuar funcionando
+  foreach ($f in $movidos) { Move-Item (Join-Path $bkp $f) $dest -Force -ErrorAction SilentlyContinue }
+  Info ('  ERRO: ' + $_.Exception.Message) 'Red'
   exit 1
 }
-
-# ---------- atalhos ----------
-$url  = 'file:///' + ((Join-Path $dest 'Nos.html') -replace '\\', '/')
-$argumentos = "--app=`"$url`" --user-data-dir=`"$dest\perfil`" --no-first-run --no-default-browser-check --window-size=980,720"
-$shell = New-Object -ComObject WScript.Shell
-
-function Criar-Atalho([string]$caminho) {
-  $l = $shell.CreateShortcut($caminho)
-  $l.TargetPath = $navegador
-  $l.Arguments = $argumentos
-  $l.IconLocation = "$dest\Nos.ico,0"
-  $l.WorkingDirectory = $dest
-  $l.Description = 'Nós - mensagens diretas'
-  $l.Save()
+finally {
+  Remove-Item $msi -Force -ErrorAction SilentlyContinue
 }
-
-$atalhoInicio = Join-Path ([Environment]::GetFolderPath('Startup')) 'Nós.lnk'
-$jaIniciavaComWindows = Test-Path $atalhoInicio
-
-Criar-Atalho (Join-Path ([Environment]::GetFolderPath('Desktop'))  'Nós.lnk')
-Criar-Atalho (Join-Path ([Environment]::GetFolderPath('Programs')) 'Nós.lnk')
-Info '  OK  Atalhos na Área de Trabalho e no Menu Iniciar' 'Green'
-
-# ---------- protocolo nos-update: (o app chama isto quando você autoriza uma atualização) ----------
-$k = 'HKCU:\Software\Classes\nos-update'
-foreach ($p in $k, "$k\shell", "$k\shell\open", "$k\shell\open\command") {
-  if (-not (Test-Path $p)) { New-Item -Path $p | Out-Null }
-}
-Set-ItemProperty -Path $k -Name '(default)' -Value 'URL:Atualizador do Nós'
-New-ItemProperty -Path $k -Name 'URL Protocol' -Value '' -PropertyType String -Force | Out-Null
-Set-ItemProperty -Path "$k\shell\open\command" -Name '(default)' `
-  -Value "powershell.exe -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File `"$dest\atualizar.ps1`""
-Info '  OK  Atualizador automático registrado' 'Green'
-
-# ---------- iniciar com o Windows ----------
-if ($Silencioso) {
-  if ($jaIniciavaComWindows) { Criar-Atalho $atalhoInicio }
-} else {
-  $r = Read-Host '  Abrir o Nós automaticamente quando o Windows ligar? (recomendado) [S/N]'
-  if ($r -notmatch '^[nN]') {
-    Criar-Atalho $atalhoInicio
-    Info '  OK  Vai abrir junto com o Windows' 'Green'
-  } elseif ($jaIniciavaComWindows) {
-    Remove-Item $atalhoInicio -Force
-  }
-}
-
-Info ''
-Info '  Pronto! Abrindo o Nós...' 'Magenta'
-Start-Process -FilePath $navegador -ArgumentList $argumentos
-if (-not $Silencioso) { Start-Sleep -Seconds 2 }
