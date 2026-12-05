@@ -1,6 +1,6 @@
 # ♥ Nós
 
-App de mensagens diretas para Windows entre **dois computadores**, para compartilhar links, fotos, vídeos e arquivos com facilidade. Visual em *glassmorphism*.
+App de mensagens diretas para Windows (Tauri + WebView2) entre **dois computadores**, para compartilhar links, fotos, vídeos e arquivos com facilidade. Visual em *glassmorphism*.
 
 <p align="center">
   <img src="docs/login.png" width="32%">
@@ -21,6 +21,8 @@ App de mensagens diretas para Windows entre **dois computadores**, para comparti
 - 🔐 Login com usuário e senha; o código de pareamento fica criptografado com a senha
 - 👥 Tela de contatos com status online, "visto por último", última mensagem e não lidas
 - 📦 Instalador **MSI** convencional, listado em *Aplicativos instalados*
+- 🖥️ App nativo com **ícone na bandeja**: fechar a janela não desconecta
+- 💾 **Backup e restauração** do histórico, criptografados com a senha
 - 💬 Mensagens de texto com links clicáveis, respostas com citação, reações, edição e exclusão
 - 🎮 Sala de jogos: jogo da velha, Lig 4 e batalha naval, com placar
 - 📞 Chamadas de voz e vídeo diretas, com compartilhamento de tela
@@ -44,18 +46,20 @@ App de mensagens diretas para Windows entre **dois computadores**, para comparti
 
 **Desinstalar:** Configurações › Aplicativos › Aplicativos instalados › **Nós** › Desinstalar. O histórico fica em `%LOCALAPPDATA%\Nos\perfil`, que pode ser apagado à mão.
 
-Requisitos: Windows 10/11, internet e Microsoft Edge (já vem no Windows) ou Google Chrome.
+Requisitos: Windows 10/11 e internet. O app usa o WebView2, que já vem no Windows.
+
+**Vindo da versão 1.x?** Ao atualizar, abra o Nós e clique em **Transferir histórico da versão anterior**: a versão antiga abre, você entra com sua senha e o histórico é importado sozinho.
 
 ## Como funciona
 
 | Parte | O que faz |
 |---|---|
 | `app/Nos.html` | O app inteiro (interface, login, conexão P2P) em um único arquivo |
-| `installer/Launcher.cs` | Código do `Nos.exe`, que abre o app numa janela própria do Edge/Chrome |
+| `src-tauri/` | App nativo (Rust/Tauri 2): janela, bandeja, notificações, arquivos, atualizador, transferência da 1.x |
 | `installer/Nos.wxs` | Definição do instalador MSI (WiX Toolset v5), instalação por usuário |
 | `app/atualizar.ps1` | Baixa o `Nos.msi` da última Release, fecha o app, instala e reabre |
 | `app/instalar.ps1` | Ponte para quem ainda está na v1.2 (instalação por scripts) migrar para o MSI |
-| `.github/workflows/release.yml` | Compila o `Nos.exe`, gera o `Nos.msi` e publica a Release |
+| `.github/workflows/release.yml` | Compila o `Nos.exe` (Rust), gera o `Nos.msi`, testa a instalação num Windows real e publica a Release |
 | PeerJS | Só ajuda os dois PCs a se encontrarem. O conteúdo vai direto de um para o outro |
 
 - **Conta:** a senha nunca é guardada. Dela o app deriva (PBKDF2-SHA256, 210 mil iterações) um verificador e uma chave AES-GCM que cifra o código de pareamento. Sem a senha o app não se conecta. Após 5 tentativas erradas há espera progressiva. "Esqueci minha senha" pede o código de pareamento.
@@ -85,7 +89,14 @@ Também dá para procurar manualmente em ⚙ Configurações › Atualizações.
 3. Adicione uma seção `## X.Y.Z` no topo do `CHANGELOG.md` com os itens da versão.
 4. `git commit -am "..." && git push`
 
-Pronto: em até 6 horas os dois computadores recebem o aviso. O GitHub Actions compila o `Nos.exe`, gera o `Nos.msi` e publica a Release (uns 3 minutos). O build falha se `VERSION` e `APP_VERSION` não forem iguais.
+Pronto: em até 6 horas os dois computadores recebem o aviso. O GitHub Actions compila o `Nos.exe` (Rust/Tauri), gera o `Nos.msi`, instala e testa num Windows real e só então publica a Release (uns 5 a 8 minutos). O build falha se `VERSION` e `APP_VERSION` não forem iguais.
+
+## Desenvolvimento do app nativo
+
+```bash
+mkdir ui && cp app/Nos.html ui/index.html
+cargo run --manifest-path src-tauri/Cargo.toml
+```
 
 ## Testar localmente
 

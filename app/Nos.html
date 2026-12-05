@@ -2350,12 +2350,10 @@ function bindAuth(){
   }
 }
 async function boot(){
-  window.__nosLog && window.__nosLog('boot: início (tauri=' + noApp + ', peer=' + !!window.Peer + ')');
   applyTheme(cfg.theme);
   await openDB();
   try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch {}
   bindAuth();
-  window.__nosLog && window.__nosLog('boot: banco ok, mostrando ' + (acct.get() ? 'login' : 'criação de conta'));
   if (acct.get()) showLogin();
   else { showAuth('setup'); setTimeout(() => $('#sUser').value ? $('#sPass').focus() : $('#sUser').focus(), 50); }
 }

@@ -3,6 +3,15 @@
 O app lê este arquivo para mostrar "o que mudou" antes de atualizar.
 Formato: uma seção `## X.Y.Z` por versão, com itens começando por `-`.
 
+## 2.0.0
+- App nativo (Tauri + WebView2): não depende mais do Edge
+- Ícone na bandeja: fechar a janela só esconde, e o Nós continua recebendo mensagens
+- Notificações nativas do Windows e contagem de não lidas no ícone da bandeja
+- Abrir o Nós de novo traz a janela que já está aberta (instância única)
+- Salvar arquivos com "Salvar como" e abrir com o programa padrão
+- Backup e restauração do histórico (.nosbackup, criptografado com a senha)
+- Botão "Transferir histórico da versão anterior" na primeira abertura
+
 ## 1.4.0
 - Sala de jogos: jogo da velha, Lig 4 e batalha naval, com convite, revanche e placar
 - Responder uma mensagem específica (com citação clicável)
