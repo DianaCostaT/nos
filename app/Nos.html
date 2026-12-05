@@ -135,8 +135,8 @@ footer{padding:12px 14px 14px;border-top:1px solid rgba(255,255,255,.16);backgro
 /* gaveta */
 .drawer{position:absolute;top:0;right:0;bottom:0;width:min(400px,92%);z-index:15;display:flex;flex-direction:column;
   background:var(--panel);border-left:1px solid var(--border);
-  transform:translateX(105%);transition:transform .3s cubic-bezier(.2,.8,.2,1)}
-.drawer.open{transform:none}
+  transform:translateX(105%);visibility:hidden;transition:transform .3s cubic-bezier(.2,.8,.2,1),visibility 0s linear .3s}
+.drawer.open{transform:none;visibility:visible;transition-delay:0s}
 .drawer-head{display:flex;align-items:center;justify-content:space-between;padding:16px 18px}
 .drawer-head b{font-size:17px}
 .tabs{display:flex;gap:6px;padding:0 16px 12px}
@@ -205,6 +205,28 @@ footer{position:relative}
 .theme{border-radius:14px;padding:8px;font-size:12px;text-align:center;border:2px solid transparent;background:rgba(255,255,255,.08)}
 .theme.on{border-color:#fff}
 .theme i{display:block;height:44px;border-radius:10px;margin-bottom:6px}
+/* barra de atualização */
+.updbar{display:flex;align-items:center;gap:10px;padding:9px 14px 9px 18px;font-size:13.5px;
+  background:color-mix(in srgb,var(--a2) 28%,transparent);border-bottom:1px solid rgba(255,255,255,.2);animation:pop .3s ease}
+.updbar .txt{flex:1;min-width:0}
+.updbar .txt small{display:block;color:var(--muted);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.updbar button{padding:7px 12px;border-radius:10px;font-size:13px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22);white-space:nowrap}
+.updbar button.primary{background:var(--accent);border:none;font-weight:600}
+.updbar .spin{width:16px;height:16px;border:2px solid rgba(255,255,255,.35);border-top-color:#fff;border-radius:50%;animation:spin 1s linear infinite;flex:none}
+@keyframes spin{to{transform:rotate(360deg)}}
+.notes{white-space:pre-wrap;font-size:12.5px;line-height:1.5;background:rgba(0,0,0,.18);border-radius:12px;padding:10px 12px;margin-top:8px;max-height:200px;overflow:auto}
+.switch{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:13.5px;margin-top:10px}
+.switch input{width:42px;height:24px;appearance:none;border-radius:20px;background:rgba(255,255,255,.2);position:relative;cursor:pointer;transition:.2s;flex:none}
+.switch input::after{content:'';position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:.2s}
+.switch input:checked{background:var(--a1)}
+.switch input:checked::after{left:21px}
+/* modal */
+#modal{position:fixed;inset:0;z-index:55;display:grid;place-items:center;background:rgba(10,5,25,.55);backdrop-filter:blur(8px);padding:20px}
+#modal .card{width:min(440px,100%);padding:24px}
+#modal h3{font-size:18px;margin-bottom:6px}
+#modal p{font-size:13.5px;color:var(--muted);line-height:1.5}
+#modal .row2{display:flex;gap:10px;margin-top:18px}
+#modal .row2 .btn{margin-top:0}
 #toast{position:fixed;left:50%;bottom:110px;transform:translateX(-50%);padding:10px 18px;border-radius:14px;font-size:13.5px;z-index:60;transition:.3s;opacity:0;pointer-events:none}
 #toast.show{opacity:1}
 </style>
@@ -240,6 +262,7 @@ footer{position:relative}
     </button>
   </header>
 
+  <div id="updBar" class="updbar hidden"></div>
   <div id="messages"></div>
   <div id="typing"></div>
 
@@ -296,6 +319,10 @@ footer{position:relative}
       <div class="themes" id="themes"></div>
       <label>GIFs (GIPHY)</label>
       <button class="btn ghost" id="gifKeyBtn">🔑 Configurar chave do GIPHY</button>
+      <label>Atualizações</label>
+      <p class="hint" id="verInfo">—</p>
+      <div class="switch"><span>Procurar atualizações sozinho</span><input type="checkbox" id="autoUpd"></div>
+      <button class="btn ghost" id="checkUpd">🔍 Procurar atualização agora</button>
       <label>Notificações</label>
       <button class="btn ghost" id="toggleSound">🔔 Som: ligado</button>
       <label>Conexão</label>
@@ -314,6 +341,7 @@ footer{position:relative}
   <div class="lbbar"><button class="iconbtn" id="lbSave" title="Salvar">⬇</button><button class="iconbtn" id="lbClose" title="Fechar">✕</button></div>
 </div>
 <div id="toast" class="glass"></div>
+<div id="modal" class="hidden"><div class="card glass" id="modalCard"></div></div>
 
 <script>
 "use strict";
@@ -324,6 +352,9 @@ const $ = s => document.querySelector(s);
 const CHUNK = 64 * 1024;
 const MAX_BUFFER = 4 * 1024 * 1024;
 const PROTO = 1;
+const APP_VERSION = '1.2.0';
+const REPO = 'DianaCostaT/nos';
+const RAW = `https://raw.githubusercontent.com/${REPO}/main/`;
 
 /* ---------- utilidades ---------- */
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
@@ -369,6 +400,7 @@ const cfg = {
   get theme(){ return localStorage.getItem('nos.theme')||'aurora'; }, set theme(v){ localStorage.setItem('nos.theme',v); },
   get giphy(){ return localStorage.getItem('nos.giphy')||''; }, set giphy(v){ localStorage.setItem('nos.giphy',v); },
   get recent(){ try { return JSON.parse(localStorage.getItem('nos.recent'))||[]; } catch { return []; } }, set recent(v){ localStorage.setItem('nos.recent', JSON.stringify(v)); },
+  get autoUpd(){ return localStorage.getItem('nos.autoUpd')!=='off'; }, set autoUpd(v){ localStorage.setItem('nos.autoUpd', v?'on':'off'); },
   get sound(){ return localStorage.getItem('nos.sound')!=='off'; }, set sound(v){ localStorage.setItem('nos.sound', v?'on':'off'); },
 };
 
@@ -934,6 +966,116 @@ async function sendGif(url, w, h){
   flushQueue();
 }
 
+/* =========================================================
+   ATUALIZAÇÕES (GitHub)
+   ========================================================= */
+const cmpVer = (a, b) => {
+  const x = a.split('.').map(Number), y = b.split('.').map(Number);
+  for (let i = 0; i < 3; i++) { const d = (x[i]||0) - (y[i]||0); if (d) return d; }
+  return 0;
+};
+let upd = null, updTimer = null;
+
+async function fetchText(path){
+  const r = await fetch(RAW + path + '?t=' + Date.now(), { cache: 'no-store' });
+  if (!r.ok) throw new Error('HTTP ' + r.status);
+  return r.text();
+}
+function notesFor(changelog, ver){
+  // pega as seções do CHANGELOG mais novas que a versão instalada
+  const parts = changelog.split(/^## /m).slice(1);
+  return parts.filter(p => { const v = (p.match(/^v?([0-9.]+)/)||[])[1]; return v && cmpVer(v, APP_VERSION) > 0 && cmpVer(v, ver) <= 0; })
+              .map(p => p.trim()).join('\n\n');
+}
+async function checkUpdate(manual = false){
+  const info = $('#verInfo');
+  if (manual) info.textContent = `Versão instalada: ${APP_VERSION} · procurando…`;
+  try {
+    const ver = (await fetchText('VERSION')).trim();
+    if (!/^[0-9]+\.[0-9]+\.[0-9]+$/.test(ver)) throw new Error('versão inválida');
+    localStorage.setItem('nos.lastCheck', Date.now());
+    if (cmpVer(ver, APP_VERSION) > 0) {
+      let notes = '';
+      try { notes = notesFor(await fetchText('CHANGELOG.md'), ver); } catch {}
+      upd = { ver, notes };
+      info.textContent = `Versão instalada: ${APP_VERSION} · disponível: ${ver}`;
+      if (manual || localStorage.getItem('nos.skip') !== ver) showUpdBar();
+      if (manual) { closeDrawers(); }
+    } else {
+      upd = null;
+      info.textContent = `Versão instalada: ${APP_VERSION} · você está na mais recente ✓`;
+      if (manual) toast('Você já está na versão mais recente ✓');
+    }
+  } catch (e) {
+    info.textContent = `Versão instalada: ${APP_VERSION} · não foi possível verificar agora`;
+    if (manual) toast('Não foi possível verificar agora (sem internet ou repositório indisponível)');
+  }
+}
+function showUpdBar(){
+  const b = $('#updBar');
+  const first = upd.notes ? upd.notes.split('\n').find(l => /^\s*[-*]/.test(l)) : '';
+  b.innerHTML = `<span style="font-size:18px">⬆️</span>
+    <div class="txt"><b>Nova versão ${esc(upd.ver)} disponível</b>${first ? `<small>${esc(first.replace(/^\s*[-*]\s*/, ''))}</small>` : ''}</div>
+    <button id="updDetails">Ver novidades</button>
+    <button class="primary" id="updNow">Atualizar</button>
+    <button id="updLater" title="Lembrar na próxima vez">✕</button>`;
+  b.classList.remove('hidden');
+  $('#updNow').onclick = askUpdate;
+  $('#updDetails').onclick = askUpdate;
+  $('#updLater').onclick = () => { localStorage.setItem('nos.skip', upd.ver); b.classList.add('hidden'); };
+}
+function openModal(html){ $('#modalCard').innerHTML = html; $('#modal').classList.remove('hidden'); }
+function closeModal(){ $('#modal').classList.add('hidden'); }
+function askUpdate(){
+  if (!upd) return;
+  openModal(`<h3>Atualizar para a versão ${esc(upd.ver)}?</h3>
+    <p>Versão instalada: ${APP_VERSION}. O Nós vai baixar a nova versão do GitHub, fechar e abrir de novo sozinho (leva uns segundos). Suas mensagens e arquivos são mantidos.</p>
+    ${upd.notes ? `<div class="notes">${esc(upd.notes)}</div>` : ''}
+    <p style="margin-top:12px">💡 O Windows/Edge vai perguntar se pode abrir o atualizador: clique em <b>Abrir</b>.</p>
+    <div class="row2"><button class="btn ghost" id="mCancel">Agora não</button><button class="btn" id="mOk">Atualizar agora</button></div>`);
+  $('#mCancel').onclick = closeModal;
+  $('#mOk').onclick = runUpdate;
+}
+function runUpdate(){
+  closeModal();
+  localStorage.setItem('nos.updatingTo', upd.ver);
+  const b = $('#updBar');
+  b.innerHTML = `<span class="spin"></span><div class="txt"><b>Atualizando para ${esc(upd.ver)}…</b><small>O Nós vai fechar e abrir de novo sozinho.</small></div>`;
+  b.classList.remove('hidden');
+  // dispara o atualizador instalado no Windows (atualizar.ps1, registrado pelo instalador)
+  location.href = 'nos-update:' + upd.ver;
+  clearTimeout(updTimer);
+  updTimer = setTimeout(() => {
+    b.innerHTML = `<span style="font-size:18px">⚠️</span>
+      <div class="txt"><b>A atualização não começou</b><small>Se o Windows perguntou, clique em "Abrir". Detalhes em %LOCALAPPDATA%\\Nos\\atualizacao.log</small></div>
+      <button id="updRetry">Tentar de novo</button>
+      <button id="updManual">Baixar manualmente</button>`;
+    $('#updRetry').onclick = runUpdate;
+    $('#updManual').onclick = () => window.open(`https://github.com/${REPO}/archive/refs/heads/main.zip`, '_blank');
+  }, 45000);
+}
+function initUpdates(){
+  $('#verInfo').textContent = `Versão instalada: ${APP_VERSION}`;
+  // acabou de atualizar?
+  const to = localStorage.getItem('nos.updatingTo');
+  if (to) {
+    localStorage.removeItem('nos.updatingTo');
+    if (cmpVer(APP_VERSION, to) >= 0) setTimeout(() => toast(`Atualizado para a versão ${APP_VERSION} ✨`), 800);
+  }
+  const last = localStorage.getItem('nos.lastVersion');
+  if (last && last !== APP_VERSION && !to) setTimeout(() => toast(`Agora na versão ${APP_VERSION} ✨`), 800);
+  localStorage.setItem('nos.lastVersion', APP_VERSION);
+
+  $('#autoUpd').checked = cfg.autoUpd;
+  $('#autoUpd').onchange = e => { cfg.autoUpd = e.target.checked; if (cfg.autoUpd) checkUpdate(); };
+  $('#checkUpd').onclick = () => checkUpdate(true);
+  $('#modal').onclick = e => { if (e.target.id === 'modal') closeModal(); };
+  if (cfg.autoUpd) {
+    setTimeout(() => checkUpdate(), 4000);
+    setInterval(() => { if (cfg.autoUpd) checkUpdate(); }, 6 * 60 * 60 * 1000);
+  }
+}
+
 /* ---------- popovers ---------- */
 function closePops(){
   document.querySelectorAll('.pop').forEach(p => p.classList.add('hidden'));
@@ -1031,7 +1173,8 @@ function bindUI(){
   $('#lbClose').onclick = closeLightbox;
   $('#lightbox').onclick = e => { if (e.target.id === 'lightbox') closeLightbox(); };
   $('#lbSave').onclick = () => lbMsg && saveFile(lbMsg);
-  document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeLightbox(); closeDrawers(); closePops(); } });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeLightbox(); closeDrawers(); closePops(); closeModal(); } });
+  initUpdates();
 }
 
 /* ---------- inicialização ---------- */

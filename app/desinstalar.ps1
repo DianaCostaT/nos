@@ -5,7 +5,8 @@ $nomes = @(
   (Join-Path ([Environment]::GetFolderPath('Startup'))  'Nós.lnk')
 )
 $nomes | Where-Object { Test-Path $_ } | Remove-Item -Force
-Write-Host '  ✓ Atalhos removidos' -ForegroundColor Green
+Remove-Item 'HKCU:\Software\Classes\nos-update' -Recurse -Force -ErrorAction SilentlyContinue
+Write-Host '  ✓ Atalhos e atualizador removidos' -ForegroundColor Green
 $r = Read-Host '  Apagar também TODAS as mensagens, fotos e vídeos guardados neste computador? [S/N]'
 if ($r -match '^[sS]') {
   Write-Host '  Feche a janela do Nós antes de continuar.' -ForegroundColor Yellow

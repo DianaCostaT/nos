@@ -35,5 +35,8 @@ COMO FUNCIONA / PRIVACIDADE
   Por isso a opção "abrir com o Windows" é recomendada.
 - Precisa de internet e do Microsoft Edge (já vem no Windows) ou Chrome.
 
-ATUALIZAR: rode o Instalar.bat de novo. O histórico é mantido.
+ATUALIZAR: o app avisa sozinho quando há versão nova (barra no topo).
+Clique em "Atualizar" e, quando o Edge perguntar, em "Abrir".
+O Nós fecha, atualiza e abre de novo. O histórico é mantido.
+Também dá para rodar o Instalar.bat de novo a qualquer momento.
 DESINSTALAR: rode o Desinstalar.bat.

@@ -1,17 +1,24 @@
 ﻿# Instalador do "Nós" (por usuário, sem precisar de administrador)
+# Uso normal: dois cliques em Instalar.bat
+# Uso pelo atualizador: instalar.ps1 -Silencioso  (sem perguntas, mantém as escolhas atuais)
+param([switch]$Silencioso)
+
 $ErrorActionPreference = 'Stop'
 $src  = Split-Path -Parent $MyInvocation.MyCommand.Path
 $dest = Join-Path $env:LOCALAPPDATA 'Nos'
 
-Write-Host ''
-Write-Host '  ♥  Instalando o Nós...' -ForegroundColor Magenta
-Write-Host ''
+function Info([string]$m, [string]$cor = 'Gray') { if (-not $Silencioso) { Write-Host $m -ForegroundColor $cor } }
+
+Info ''
+Info '  Instalando o Nós...' 'Magenta'
+Info ''
 
 New-Item -ItemType Directory -Force -Path $dest | Out-Null
-Copy-Item (Join-Path $src 'Nos.html') $dest -Force
-Copy-Item (Join-Path $src 'Nos.ico')  $dest -Force
-Copy-Item (Join-Path $src 'desinstalar.ps1') $dest -Force
+foreach ($f in 'Nos.html', 'Nos.ico', 'desinstalar.ps1', 'atualizar.ps1') {
+  Copy-Item (Join-Path $src $f) $dest -Force
+}
 
+# ---------- navegador ----------
 $candidatos = @(
   "${env:ProgramFiles(x86)}\Microsoft\Edge\Application\msedge.exe",
   "$env:ProgramFiles\Microsoft\Edge\Application\msedge.exe",
@@ -22,10 +29,12 @@ $candidatos = @(
 )
 $navegador = $candidatos | Where-Object { $_ -and (Test-Path $_) } | Select-Object -First 1
 if (-not $navegador) {
-  Write-Host 'Não encontrei o Microsoft Edge nem o Google Chrome. Instale um deles e rode de novo.' -ForegroundColor Red
-  Read-Host 'Pressione Enter para sair'; exit 1
+  Info 'Não encontrei o Microsoft Edge nem o Google Chrome. Instale um deles e rode de novo.' 'Red'
+  if (-not $Silencioso) { Read-Host 'Pressione Enter para sair' }
+  exit 1
 }
 
+# ---------- atalhos ----------
 $url  = 'file:///' + ((Join-Path $dest 'Nos.html') -replace '\\', '/')
 $argumentos = "--app=`"$url`" --user-data-dir=`"$dest\perfil`" --no-first-run --no-default-browser-check --window-size=980,720"
 $shell = New-Object -ComObject WScript.Shell
@@ -36,21 +45,42 @@ function Criar-Atalho([string]$caminho) {
   $l.Arguments = $argumentos
   $l.IconLocation = "$dest\Nos.ico,0"
   $l.WorkingDirectory = $dest
-  $l.Description = 'Nós - mensagens só entre nós dois'
+  $l.Description = 'Nós - mensagens diretas'
   $l.Save()
 }
 
+$atalhoInicio = Join-Path ([Environment]::GetFolderPath('Startup')) 'Nós.lnk'
+$jaIniciavaComWindows = Test-Path $atalhoInicio
+
 Criar-Atalho (Join-Path ([Environment]::GetFolderPath('Desktop'))  'Nós.lnk')
 Criar-Atalho (Join-Path ([Environment]::GetFolderPath('Programs')) 'Nós.lnk')
-Write-Host '  ✓ Atalhos criados na Área de Trabalho e no Menu Iniciar' -ForegroundColor Green
+Info '  OK  Atalhos na Área de Trabalho e no Menu Iniciar' 'Green'
 
-$r = Read-Host '  Abrir o Nós automaticamente quando o Windows ligar? (recomendado) [S/N]'
-if ($r -notmatch '^[nN]') {
-  Criar-Atalho (Join-Path ([Environment]::GetFolderPath('Startup')) 'Nós.lnk')
-  Write-Host '  ✓ Vai abrir junto com o Windows' -ForegroundColor Green
+# ---------- protocolo nos-update: (o app chama isto quando você autoriza uma atualização) ----------
+$k = 'HKCU:\Software\Classes\nos-update'
+foreach ($p in $k, "$k\shell", "$k\shell\open", "$k\shell\open\command") {
+  if (-not (Test-Path $p)) { New-Item -Path $p | Out-Null }
+}
+Set-ItemProperty -Path $k -Name '(default)' -Value 'URL:Atualizador do Nós'
+New-ItemProperty -Path $k -Name 'URL Protocol' -Value '' -PropertyType String -Force | Out-Null
+Set-ItemProperty -Path "$k\shell\open\command" -Name '(default)' `
+  -Value "powershell.exe -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File `"$dest\atualizar.ps1`""
+Info '  OK  Atualizador automático registrado' 'Green'
+
+# ---------- iniciar com o Windows ----------
+if ($Silencioso) {
+  if ($jaIniciavaComWindows) { Criar-Atalho $atalhoInicio }
+} else {
+  $r = Read-Host '  Abrir o Nós automaticamente quando o Windows ligar? (recomendado) [S/N]'
+  if ($r -notmatch '^[nN]') {
+    Criar-Atalho $atalhoInicio
+    Info '  OK  Vai abrir junto com o Windows' 'Green'
+  } elseif ($jaIniciavaComWindows) {
+    Remove-Item $atalhoInicio -Force
+  }
 }
 
-Write-Host ''
-Write-Host '  Pronto! Abrindo o Nós...' -ForegroundColor Magenta
+Info ''
+Info '  Pronto! Abrindo o Nós...' 'Magenta'
 Start-Process -FilePath $navegador -ArgumentList $argumentos
-Start-Sleep -Seconds 2
+if (-not $Silencioso) { Start-Sleep -Seconds 2 }
