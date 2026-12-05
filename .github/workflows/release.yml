@@ -1,0 +1,33 @@
+name: Gerar versão
+
+# Para publicar uma nova versão: atualize o arquivo VERSION e crie uma tag, ex.:
+#   git tag v1.1.0 && git push origin v1.1.0
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Montar Nos.zip
+        run: |
+          mkdir -p dist/Nos
+          cp -r app Instalar.bat Desinstalar.bat LEIA-ME.txt dist/Nos/
+          cd dist && zip -r Nos.zip Nos
+      - name: Publicar release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/Nos.zip
+          generate_release_notes: true
+      - name: Guardar artefato
+        uses: actions/upload-artifact@v4
+        with:
+          name: Nos
+          path: dist/Nos.zip

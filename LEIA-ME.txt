@@ -1,0 +1,35 @@
+﻿♥  NÓS — mensagens só entre vocês dois
+=======================================
+
+INSTALAR (fazer nos DOIS computadores)
+1. Descompacte a pasta "Nos" (botão direito > Extrair tudo).
+2. Dê dois cliques em "Instalar.bat".
+   Se aparecer "O Windows protegeu o computador", clique em
+   "Mais informações" > "Executar assim mesmo".
+3. O Nós abre sozinho. Digite seu nome e o CÓDIGO SECRETO DO CASAL.
+   -> Os dois precisam usar exatamente o mesmo código (maiúsculas contam).
+   -> Combinem o código pessoalmente ou por ligação, não por mensagem.
+4. Quando os dois estiverem com o app aberto, aparece "Online agora".
+
+USAR
+- Enter envia. Shift+Enter pula linha.
+- Fotos, vídeos e arquivos: clique no clipe, arraste para a janela
+  ou cole com Ctrl+V (prints e imagens copiadas).
+- Links ficam clicáveis e vão para a aba "Links" da Galeria.
+- Botão de imagem no topo = Galeria (mídia, links, arquivos).
+- 🕓 = aguardando entrega   ✓✓ = entregue.
+- Se o outro estiver offline, a mensagem fica guardada e é entregue
+  automaticamente quando ele(a) abrir o app.
+
+COMO FUNCIONA / PRIVACIDADE
+- Tudo vai direto de um computador para o outro (conexão ponto a ponto,
+  criptografada). Nada fica guardado em servidor.
+- Um serviço gratuito (PeerJS) só ajuda os dois computadores a se
+  encontrarem; o conteúdo não passa guardado por ele.
+- O histórico fica em: %LOCALAPPDATA%\Nos\perfil
+- Para receber, o app precisa estar aberto (pode ficar minimizado).
+  Por isso a opção "abrir com o Windows" é recomendada.
+- Precisa de internet e do Microsoft Edge (já vem no Windows) ou Chrome.
+
+ATUALIZAR: rode o Instalar.bat de novo. O histórico é mantido.
+DESINSTALAR: rode o Desinstalar.bat.
