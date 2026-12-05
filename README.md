@@ -46,13 +46,16 @@ Requisitos: Windows 10/11, internet e Microsoft Edge (já vem no Windows) ou Goo
 
 **Para publicar uma nova versão:**
 
+1. Faça as alterações (normalmente em `app/Nos.html`).
+2. Aumente o número no arquivo `VERSION` (ex.: `1.0.0` → `1.1.0`).
+3. Envie para a branch `main`:
+
 ```bash
-# 1. faça as alterações (normalmente em app/Nos.html)
-# 2. atualize o número em VERSION
 git commit -am "Descrição da mudança"
 git push
-git tag v1.1.0 && git push origin v1.1.0   # gera a Release com o Nos.zip automaticamente
 ```
+
+O GitHub Actions monta o `Nos.zip` e publica a Release `v1.1.0` sozinho, em cerca de 1 minuto. Se você enviar sem mudar `VERSION`, o zip da versão atual é apenas atualizado.
 
 ## Testar localmente
 
