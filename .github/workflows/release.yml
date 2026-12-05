@@ -54,6 +54,57 @@ jobs:
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           Get-Item ..\build\Nos.msi | Select-Object Name, Length
 
+      - name: Testar instalação no Windows
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          # 1. scripts PowerShell sem erros de sintaxe
+          foreach ($f in 'app\atualizar.ps1', 'app\instalar.ps1') {
+            $erros = $null
+            [System.Management.Automation.Language.Parser]::ParseFile((Resolve-Path $f), [ref]$null, [ref]$erros) | Out-Null
+            if ($erros) { $erros | Format-List; throw "Erro de sintaxe em $f" }
+          }
+          $msi = (Resolve-Path 'build\Nos.msi').Path
+          $d = Join-Path $env:LOCALAPPDATA 'Nos'
+          function Msi([string[]]$a) {
+            $log = Join-Path $env:RUNNER_TEMP ('msi-' + [guid]::NewGuid() + '.log')
+            $p = Start-Process msiexec.exe -ArgumentList ($a + @('/qn', '/norestart', '/l*v', "`"$log`"")) -Wait -PassThru
+            if ($p.ExitCode -ne 0) { Get-Content $log -Tail 60; throw "msiexec $a terminou com $($p.ExitCode)" }
+          }
+          # 2. instalar
+          Msi @('/i', "`"$msi`"")
+          foreach ($f in 'Nos.exe', 'Nos.html', 'Nos.ico', 'atualizar.ps1') { if (-not (Test-Path (Join-Path $d $f))) { throw "Arquivo faltando: $f" } }
+          $pkg = Get-Package -ProviderName msi | Where-Object { $_.Name -like 'N?s' }
+          if (-not $pkg) { throw 'Não aparece na lista de aplicativos instalados' }
+          Write-Host "Aplicativos instalados: $($pkg.Name) $($pkg.Version)"
+          foreach ($pasta in 'Desktop', 'Programs') {
+            $lnk = Get-ChildItem ([Environment]::GetFolderPath($pasta)) -Filter 'N*s.lnk'
+            if (-not $lnk) { throw "Atalho faltando em $pasta" }
+            Write-Host "Atalho: $($lnk.FullName) -> $((New-Object -ComObject WScript.Shell).CreateShortcut($lnk.FullName).TargetPath)"
+          }
+          $cmd = (Get-ItemProperty 'HKCU:\Software\Classes\nos-update\shell\open\command').'(default)'
+          if ($cmd -notlike '*atualizar.ps1*') { throw "Protocolo nos-update errado: $cmd" }
+          Write-Host "Protocolo: $cmd"
+          Write-Host "Iniciar com o Windows: $((Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run').Nos)"
+          # 3. o Nos.exe abre o app no Edge com o perfil próprio
+          Start-Process (Join-Path $d 'Nos.exe'); Start-Sleep -Seconds 10
+          $edge = Get-CimInstance Win32_Process -Filter "Name='msedge.exe'" | Where-Object { $_.CommandLine -like "*Nos\perfil*" -and $_.CommandLine -like '*--app=*' }
+          if (-not $edge) { throw 'O Nos.exe não abriu o app no Edge' }
+          Write-Host "Edge aberto: $(@($edge)[0].CommandLine)"
+          Get-CimInstance Win32_Process -Filter "Name='msedge.exe'" | Where-Object { $_.CommandLine -like '*Nos\perfil*' } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }
+          Start-Sleep -Seconds 2
+          # 4. instalar por cima (como numa atualização) mantém o perfil
+          New-Item -ItemType File -Force (Join-Path $d 'perfil\marcador.txt') | Out-Null
+          Msi @('/i', "`"$msi`"")
+          if (-not (Test-Path (Join-Path $d 'perfil\marcador.txt'))) { throw 'A reinstalação apagou o perfil (histórico)' }
+          # 5. desinstalar remove o app e mantém o histórico
+          Msi @('/x', "`"$msi`"")
+          if (Test-Path (Join-Path $d 'Nos.exe')) { throw 'Nos.exe continuou depois de desinstalar' }
+          if (Test-Path 'HKCU:\Software\Classes\nos-update') { throw 'O protocolo continuou depois de desinstalar' }
+          if (Get-Package -ProviderName msi -ErrorAction SilentlyContinue | Where-Object { $_.Name -like 'N?s' }) { throw 'Continua na lista de aplicativos' }
+          if (-not (Test-Path (Join-Path $d 'perfil\marcador.txt'))) { throw 'A desinstalação apagou o histórico' }
+          Write-Host 'Todos os testes de instalação passaram.'
+
       - name: Publicar release
         if: github.ref == 'refs/heads/main'
         uses: softprops/action-gh-release@v2
