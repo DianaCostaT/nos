@@ -65,7 +65,7 @@ label{display:block;font-size:13px;color:var(--muted);margin:14px 0 6px}
 .btn.ghost{background:rgba(255,255,255,.14);box-shadow:none;border:1px solid var(--border)}
 
 /* ---------- App ---------- */
-#app{position:fixed;inset:14px;display:flex;flex-direction:column;border-radius:var(--radius);overflow:hidden}
+#app{position:fixed;inset:14px;display:flex;flex-direction:column;border-radius:var(--radius);overflow:hidden;overflow:clip}
 header{display:flex;align-items:center;gap:12px;padding:14px 18px;border-bottom:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06)}
 .avatar{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:18px;
   background:var(--accent);position:relative;flex:none}
@@ -254,6 +254,91 @@ footer{position:relative}
 .linkbtn:hover{color:#fff}
 .btn:disabled{opacity:.6;cursor:wait;transform:none}
 #modal label{margin-top:12px}
+/* ações nas mensagens */
+.msg{position:relative}
+.mact{position:absolute;top:-16px;display:none;gap:2px;padding:3px;border-radius:12px;background:var(--panel);border:1px solid var(--border);box-shadow:0 6px 18px rgba(0,0,0,.3);z-index:3}
+.msg.mine .mact{right:8px}.msg.theirs .mact{left:8px}
+.msg:hover .mact{display:flex}
+.mact button{width:28px;height:26px;border-radius:8px;font-size:14px;display:grid;place-items:center}
+.mact button:hover{background:rgba(255,255,255,.18)}
+.quote{display:block;border-left:3px solid rgba(255,255,255,.75);background:rgba(0,0,0,.16);border-radius:8px;padding:5px 9px;margin:2px 0 6px;font-size:12.5px;cursor:pointer;max-width:420px}
+.quote b{display:block;font-size:12px}
+.quote span{display:block;color:rgba(255,255,255,.8);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.reacts{display:flex;gap:4px;margin:4px 0 -2px}
+.reacts span{font-size:14px;padding:1px 7px;border-radius:10px;background:rgba(0,0,0,.2);border:1px solid rgba(255,255,255,.2);cursor:pointer}
+.text.deleted{font-style:italic;opacity:.75}
+.edited{font-style:italic;opacity:.8}
+#reactPop{position:fixed;z-index:40;display:flex;gap:2px;padding:5px;border-radius:16px;background:var(--panel);border:1px solid var(--border);box-shadow:0 10px 30px rgba(0,0,0,.4)}
+#reactPop button{font-size:22px;width:38px;height:38px;border-radius:10px;transition:transform .1s}
+#reactPop button:hover{background:rgba(255,255,255,.16);transform:scale(1.15)}
+#replyBar{display:flex;align-items:center;gap:10px;margin-bottom:10px;padding:8px 12px;border-radius:14px;background:rgba(255,255,255,.1);border-left:3px solid var(--a1);font-size:13px}
+#replyBar div{flex:1;min-width:0}
+#replyBar b{display:block;font-size:12px}
+#replyBar span{display:block;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.callrec{display:flex;align-items:center;gap:8px;font-size:13.5px}
+.callrec small{color:var(--muted)}
+.msg.flash{animation:flash 1.2s ease}
+@keyframes flash{0%,100%{filter:none}30%{filter:brightness(1.7)}}
+
+/* sala de jogos */
+.gamelist{display:grid;gap:8px}
+.gamecard{display:flex;align-items:center;gap:12px;padding:12px;border-radius:14px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);text-align:left;width:100%}
+.gamecard:hover{background:rgba(255,255,255,.16)}
+.gamecard .gi{font-size:24px;width:44px;text-align:center}
+.gamecard b{display:block}
+.gamecard small{color:var(--muted);font-size:12px}
+.score{display:grid;grid-template-columns:1fr auto auto auto;gap:6px 14px;font-size:13px;margin-top:8px;align-items:center}
+.score .h{color:var(--muted);font-size:11.5px}
+#gamePanel{position:absolute;inset:0;z-index:14;display:flex;flex-direction:column;background:radial-gradient(700px 500px at 20% 10%,color-mix(in srgb,var(--g1) 85%,#000),transparent 70%),radial-gradient(700px 500px at 90% 90%,color-mix(in srgb,var(--g2) 85%,#000),transparent 70%),color-mix(in srgb,var(--bg) 96%,#000)}
+.ghead{display:flex;align-items:center;gap:12px;padding:14px 18px;border-bottom:1px solid rgba(255,255,255,.16)}
+.ghead .who b{font-size:16px}
+.gbody{flex:1;overflow:auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:16px}
+.gstatus{font-size:15px;font-weight:600;padding:8px 16px;border-radius:12px;background:rgba(255,255,255,.12)}
+.gstatus.my{background:var(--accent)}
+.gactions{display:flex;gap:10px}
+.gactions .btn{width:auto;padding:10px 18px;margin:0}
+.ttt{display:grid;grid-template-columns:repeat(3,96px);gap:8px}
+.ttt button{height:96px;border-radius:16px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);font-size:46px;font-weight:800}
+.ttt button:not(:disabled):hover{background:rgba(255,255,255,.22)}
+.ttt button.win{background:var(--accent)}
+.c4{display:grid;grid-template-columns:repeat(7,54px);gap:6px;padding:10px;border-radius:18px;background:rgba(0,0,0,.25)}
+.c4 button{width:54px;height:54px;border-radius:50%;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.15)}
+.c4 button.p1{background:radial-gradient(circle at 35% 35%,#ff8a8a,#e0233a)}
+.c4 button.p2{background:radial-gradient(circle at 35% 35%,#fff2a0,#f2b705)}
+.c4 button.win{box-shadow:0 0 0 3px #fff,0 0 18px #fff}
+.c4.can button:hover{outline:2px solid rgba(255,255,255,.5)}
+.navalwrap{display:flex;gap:28px;flex-wrap:wrap;justify-content:center}
+.navalwrap h4{text-align:center;font-size:13px;color:var(--muted);margin-bottom:6px;font-weight:600}
+.sea{display:grid;grid-template-columns:repeat(10,30px);gap:2px;padding:6px;border-radius:12px;background:rgba(0,60,120,.35)}
+.sea div,.sea button{width:30px;height:30px;border-radius:5px;background:rgba(255,255,255,.08);font-size:15px;display:grid;place-items:center}
+.sea .ship{background:rgba(255,255,255,.45)}
+.sea .hit{background:#e0233a}
+.sea .sunk{background:#6b0f1a}
+.sea .miss::after{content:'•';color:rgba(255,255,255,.7)}
+.sea.can button:not(.hit):not(.miss):not(.sunk):hover{background:rgba(255,255,255,.3);cursor:crosshair}
+
+/* chamadas */
+#callView{position:absolute;inset:0;z-index:30;background:radial-gradient(800px 600px at 50% 30%,color-mix(in srgb,var(--a2) 35%,#000),#05030c);display:flex;flex-direction:column;border-radius:var(--radius);overflow:hidden}
+#remoteVideo{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000}
+#remoteVideo.off{opacity:0}
+#localVideo{position:absolute;right:18px;bottom:100px;width:220px;max-width:32%;aspect-ratio:16/9;object-fit:cover;border-radius:14px;border:2px solid rgba(255,255,255,.5);background:#111;box-shadow:0 10px 30px rgba(0,0,0,.5);transform:scaleX(-1)}
+#localVideo.screen{transform:none;object-fit:contain}
+#localVideo.off{display:none}
+.callinfo{position:relative;margin:auto;text-align:center}
+.callinfo .avatar{width:110px;height:110px;font-size:44px;margin:0 auto 16px}
+.callinfo b{font-size:22px;display:block}
+.callinfo span{color:var(--muted);font-size:14px}
+.callinfo.small{position:absolute;top:16px;left:18px;margin:0;text-align:left;display:flex;align-items:center;gap:10px;padding:8px 14px;border-radius:14px;background:rgba(0,0,0,.4)}
+.callinfo.small .avatar{width:34px;height:34px;font-size:15px;margin:0}
+.callinfo.small b{font-size:14px}
+.callbar{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);display:flex;gap:12px;padding:10px 14px;border-radius:24px;background:rgba(0,0,0,.45);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.15)}
+.callbar button{width:52px;height:52px;border-radius:50%;background:rgba(255,255,255,.16);font-size:21px;display:grid;place-items:center}
+.callbar button:hover{background:rgba(255,255,255,.28)}
+.callbar button.off{background:#fff;color:#111}
+.callbar button.hang{background:#e5323f}
+.callbar button.hidden{display:none}
+.ringing .avatar{animation:ring 1.4s ease-in-out infinite}
+@keyframes ring{0%,100%{box-shadow:0 0 0 0 rgba(255,255,255,.5)}60%{box-shadow:0 0 0 22px rgba(255,255,255,0)}}
 #toast{position:fixed;left:50%;bottom:110px;transform:translateX(-50%);padding:10px 18px;border-radius:14px;font-size:13.5px;z-index:60;transition:.3s;opacity:0;pointer-events:none}
 #toast.show{opacity:1}
 </style>
@@ -335,6 +420,15 @@ footer{position:relative}
     </button>
     <div class="avatar" id="pAvatar">♥<i class="dot" id="pDot"></i></div>
     <div class="who"><b id="pName">Aguardando…</b><span id="pStatus">Conectando…</span></div>
+    <button class="iconbtn" id="callVoice" title="Chamada de voz">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg>
+    </button>
+    <button class="iconbtn" id="callVideo" title="Chamada de vídeo">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 7l-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
+    </button>
+    <button class="iconbtn" id="openGames" title="Sala de jogos">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="6"/><path d="M6 12h4M8 10v4"/><circle cx="15.5" cy="11" r=".6" fill="#fff"/><circle cx="17.5" cy="13" r=".6" fill="#fff"/></svg>
+    </button>
     <button class="iconbtn" id="openGallery" title="Galeria (fotos, vídeos e links)">
       <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
     </button>
@@ -347,6 +441,7 @@ footer{position:relative}
   <div id="typing"></div>
 
   <footer>
+    <div id="replyBar" class="hidden"><div><b id="replyWho"></b><span id="replyText"></span></div><button class="iconbtn" id="replyCancel" title="Cancelar resposta" style="width:30px;height:30px">✕</button></div>
     <div id="pending"></div>
     <div class="composer">
       <button class="iconbtn" id="attach" title="Enviar fotos, vídeos ou arquivos" style="width:46px;height:46px;border-radius:50%">
@@ -388,6 +483,46 @@ footer{position:relative}
     </div>
     <div class="drawer-body" id="galleryBody"></div>
   </aside>
+
+  <!-- Sala de jogos -->
+  <aside class="drawer" id="games">
+    <div class="drawer-head"><b>Sala de jogos</b><button class="iconbtn" data-close>✕</button></div>
+    <div class="drawer-body">
+      <p class="hint" style="margin:0 0 10px">Escolha um jogo para convidar. O jogo abre nos dois computadores quando o convite for aceito.</p>
+      <div class="gamelist" id="gameList"></div>
+      <label>Placar</label>
+      <div class="score" id="scoreBoard"></div>
+    </div>
+  </aside>
+
+  <!-- Jogo em andamento -->
+  <div id="gamePanel" class="hidden">
+    <div class="ghead">
+      <div class="who"><b id="gTitle"></b><span id="gSub"></span></div>
+      <button class="iconbtn" id="gClose" title="Sair do jogo">✕</button>
+    </div>
+    <div class="gbody">
+      <div class="gstatus" id="gStatus"></div>
+      <div id="gBoard"></div>
+      <div class="gactions" id="gActions"></div>
+    </div>
+  </div>
+
+  <!-- Chamada -->
+  <div id="callView" class="hidden">
+    <video id="remoteVideo" class="off" autoplay playsinline></video>
+    <div class="callinfo" id="callInfo">
+      <div class="avatar" id="callAvatar">?</div>
+      <div><b id="callName"></b><span id="callStatus"></span></div>
+    </div>
+    <video id="localVideo" class="off" autoplay playsinline muted></video>
+    <div class="callbar">
+      <button id="cMic" title="Microfone">🎙️</button>
+      <button id="cCam" title="Câmera">📷</button>
+      <button id="cScreen" title="Compartilhar tela">🖥️</button>
+      <button id="cHang" class="hang" title="Desligar">📵</button>
+    </div>
+  </div>
 
   <!-- Configurações -->
   <aside class="drawer" id="settings">
@@ -436,7 +571,7 @@ const $ = s => document.querySelector(s);
 const CHUNK = 64 * 1024;
 const MAX_BUFFER = 4 * 1024 * 1024;
 const PROTO = 1;
-const APP_VERSION = '1.3.0';
+const APP_VERSION = '1.4.0';
 const REPO = 'DianaCostaT/nos';
 const RAW = `https://raw.githubusercontent.com/${REPO}/main/`;
 
@@ -615,6 +750,7 @@ function tryRole(r){
     else { connectToPartner(); }
   });
   p.on('connection', c => { if (role==='a') attachConn(c); else c.close(); });
+  p.on('call', onIncomingMedia);
   p.on('disconnected', () => { if (peer===p && !p.destroyed) setTimeout(()=>{ try{ p.reconnect(); }catch{} }, 2000); });
   p.on('error', err => {
     if (peer !== p) return;
@@ -668,6 +804,8 @@ function onConnLost(c){
   if (conn !== c) return;
   conn = null; ready = false; sending = false;
   incoming.clear();
+  if (call) endCall('A conexão caiu', false);
+  if (game && !game.over) { game.over = true; game.result = 'drop'; renderGame(); }
   setStatus('off', (cfg.partner||'O contato') + ' ficou offline');
   $('#typing').textContent = '';
   if (role === 'b') scheduleRetry(()=>tryRole('a'), 3000);
@@ -690,7 +828,7 @@ async function onData(d, c){
       if (m.giphy && !cfg.giphy) cfg.giphy = m.giphy;
       updatePartnerHeader();
       setStatus('on', 'Online agora');
-      flushQueue();
+      flushQueue().then(flushOps);
       return;
     }
     if (!ready) return;
@@ -700,6 +838,7 @@ async function onData(d, c){
           const rec = m.kind === 'gif'
             ? { id:m.id, from:'them', kind:'gif', url:m.url, w:m.w, h:m.h, ts:m.ts, status:'got' }
             : { id:m.id, from:'them', kind:'text', text:m.text, ts:m.ts, status:'got' };
+          if (m.replyTo) rec.replyTo = flipReply(m.replyTo);
           await dbPut(rec); addMessage(rec); bumpUnread(); notify(cfg.partner||'Nova mensagem', kindLabel(rec));
         }
         sendJSON({ t:'ack', id:m.id }); break;
@@ -714,6 +853,7 @@ async function onData(d, c){
         if (!f || f.skip) break;
         const blob = new Blob(f.parts, { type: f.meta.mime || 'application/octet-stream' });
         const rec = { id:m.id, from:'them', kind:'file', name:f.meta.name, mime:f.meta.mime, size:blob.size, caption:f.meta.caption||'', ts:f.meta.ts, status:'got', blob };
+        if (f.meta.replyTo) rec.replyTo = flipReply(f.meta.replyTo);
         await dbPut(rec);
         const el = document.querySelector(`[data-id="${m.id}"]`); if (el) el.remove();
         addMessage(rec); bumpUnread();
@@ -726,6 +866,9 @@ async function onData(d, c){
         break;
       }
       case 'typing': showTyping(); break;
+      case 'react': case 'edit': case 'del': await applyOp(m); break;
+      case 'game': onGameMsg(m); break;
+      case 'call': onCallMsg(m); break;
       case 'name': if (m.name) { cfg.partner = m.name; updatePartnerHeader(); } break;
       case 'giphy': if (m.key && !cfg.giphy) { cfg.giphy = m.key; if (!$('#gifPop').classList.contains('hidden')) loadGifs(); } break;
     }
@@ -752,8 +895,8 @@ async function flushQueue(){
         if (!ready) break;
         if (m.from !== 'me' || m.status !== 'pending' || inFlight.has(m.id)) continue;
         inFlight.add(m.id);
-        if (m.kind === 'text') sendJSON({ t:'msg', id:m.id, text:m.text, ts:m.ts });
-        else if (m.kind === 'gif') sendJSON({ t:'msg', kind:'gif', id:m.id, url:m.url, w:m.w, h:m.h, ts:m.ts });
+        if (m.kind === 'text') sendJSON({ t:'msg', id:m.id, text:m.text, ts:m.ts, replyTo:m.replyTo });
+        else if (m.kind === 'gif') sendJSON({ t:'msg', kind:'gif', id:m.id, url:m.url, w:m.w, h:m.h, ts:m.ts, replyTo:m.replyTo });
         else await sendFile(m);
       }
     } while (again && ready);
@@ -772,7 +915,7 @@ function waitBuffer(){
 
 async function sendFile(m){
   const c = conn;
-  sendJSON({ t:'file-start', id:m.id, name:m.name, mime:m.mime, size:m.size, ts:m.ts, caption:m.caption||'' });
+  sendJSON({ t:'file-start', id:m.id, name:m.name, mime:m.mime, size:m.size, ts:m.ts, caption:m.caption||'', replyTo:m.replyTo });
   const idBytes = new TextEncoder().encode(m.id);
   const blob = m.blob;
   for (let off = 0; off < blob.size; off += CHUNK) {
@@ -797,14 +940,17 @@ async function sendCurrent(){
   $('#input').value = ''; autoGrow();
   if (!text && !files.length) return;
   const now = Date.now();
+  const replyTo = takeReply();
   if (files.length) {
     for (let i = 0; i < files.length; i++) {
-      const f = files[i];
-      const rec = { id:uid(), from:'me', kind:'file', name:f.name || 'imagem.png', mime:f.type, size:f.size, caption: i===files.length-1 ? text : '', ts: now+i, status:'pending', blob:f };
+      const f = files[i], last = i === files.length - 1;
+      const rec = { id:uid(), from:'me', kind:'file', name:f.name || 'imagem.png', mime:f.type, size:f.size, caption: last ? text : '', ts: now+i, status:'pending', blob:f };
+      if (last && replyTo) rec.replyTo = replyTo;
       await dbPut(rec); addMessage(rec);
     }
   } else {
     const rec = { id:uid(), from:'me', kind:'text', text, ts:now, status:'pending' };
+    if (replyTo) rec.replyTo = replyTo;
     await dbPut(rec); addMessage(rec);
   }
   if (!ready) toast('Vai ser entregue quando ' + (cfg.partner||'o contato') + ' ficar online');
@@ -835,6 +981,8 @@ const blobURL = m => { if (!urls.has(m.id)) urls.set(m.id, URL.createObjectURL(m
 let lastDay = '';
 
 function kindLabel(m){
+  if (m.deleted) return '🚫 Mensagem apagada';
+  if (m.kind === 'call') return callLabel(m);
   if (m.kind === 'text') return m.text;
   if (m.kind === 'gif') return '🎞️ GIF';
   if ((m.mime||'').startsWith('image/')) return '📷 Foto' + (m.caption ? ': ' + m.caption : '');
@@ -858,23 +1006,40 @@ function buildMessage(m){
   el.className = 'msg ' + (m.from === 'me' ? 'mine' : 'theirs');
   el.dataset.id = m.id;
   let body = '';
+  if (m.deleted) {
+    el.innerHTML = `<div class="text deleted">🚫 ${m.from === 'me' ? 'Você apagou esta mensagem' : 'Mensagem apagada'}</div><div class="meta">${fmtTime(m.ts)}</div>`;
+    return el;
+  }
+  if (m.kind === 'call') {
+    el.innerHTML = `<div class="callrec">${callLabel(m)}</div><div class="meta">${fmtTime(m.ts)}</div>`;
+    return el;
+  }
+  if (m.replyTo) body += `<span class="quote" data-jump="${esc(m.replyTo.id)}"><b>${m.replyTo.from === 'me' ? 'Você' : esc(cfg.partner || 'Contato')}</b><span>${esc(m.replyTo.preview || '')}</span></span>`;
   if (m.kind === 'text') {
-    if (isJumbo(m.text)) el.classList.add('jumbo');
-    body = `<div class="text">${linkify(m.text)}</div>${linkCards(m.text)}`;
+    if (isJumbo(m.text) && !m.replyTo) el.classList.add('jumbo');
+    body += `<div class="text">${linkify(m.text)}</div>${linkCards(m.text)}`;
   } else if (m.kind === 'gif') {
     el.classList.add('gifmsg');
     const ratio = m.w && m.h ? `aspect-ratio:${m.w}/${m.h};width:${Math.min(260, m.w)}px` : '';
-    body = `<img class="media" src="${esc(m.url)}" alt="GIF" style="${ratio}" loading="lazy">`;
+    body += `<img class="media" src="${esc(m.url)}" alt="GIF" style="${ratio}" loading="lazy">`;
   } else {
     const mime = m.mime || '';
-    if (mime.startsWith('image/')) body = `<img class="media" src="${blobURL(m)}" alt="${esc(m.name)}" data-lb="${m.id}">`;
-    else if (mime.startsWith('video/')) body = `<video class="media" src="${blobURL(m)}" controls preload="metadata"></video>`;
-    else body = `<div class="filebox"><div class="ic">📄</div><div class="fn"><b>${esc(m.name)}</b><small>${fmtSize(m.size)}</small></div></div>`;
+    if (mime.startsWith('image/')) body += `<img class="media" src="${blobURL(m)}" alt="${esc(m.name)}" data-lb="${m.id}">`;
+    else if (mime.startsWith('video/')) body += `<video class="media" src="${blobURL(m)}" controls preload="metadata"></video>`;
+    else body += `<div class="filebox"><div class="ic">📄</div><div class="fn"><b>${esc(m.name)}</b><small>${fmtSize(m.size)}</small></div></div>`;
     body += `<div class="actions"><button class="dl" data-save="${m.id}">⬇ Salvar</button>${mime.startsWith('image/')||mime.startsWith('video/')?'':`<button class="dl" data-open="${m.id}">Abrir</button>`}</div>`;
     if (m.caption) body += `<div class="text" style="margin-top:6px">${linkify(m.caption)}</div>`;
     if (m.from === 'me' && m.status === 'pending') body += `<div class="progress"><i></i></div>`;
   }
-  el.innerHTML = body + `<div class="meta">${fmtTime(m.ts)} ${ticks(m)}</div>`;
+  const r = m.reactions || {};
+  const reacts = [r.me, r.them].filter(Boolean);
+  if (reacts.length) body += `<div class="reacts">${[...new Set(reacts)].map(e => `<span data-react="${m.id}" title="Clique para reagir também">${e}${reacts.filter(x => x === e).length > 1 ? ' 2' : ''}</span>`).join('')}</div>`;
+  const acts = `<div class="mact">
+    <button data-act="reply" title="Responder">↩️</button>
+    <button data-act="react" title="Reagir">😊</button>
+    ${m.from === 'me' && m.kind === 'text' ? '<button data-act="edit" title="Editar">✏️</button>' : ''}
+    <button data-act="del" title="Apagar">🗑️</button></div>`;
+  el.innerHTML = acts + body + `<div class="meta">${m.edited ? '<span class="edited">editada ·</span> ' : ''}${fmtTime(m.ts)} ${ticks(m)}</div>`;
   return el;
 }
 
@@ -999,7 +1164,7 @@ async function renderGallery(){
 function jumpTo(id){
   closeDrawers();
   const el = document.querySelector(`#messages [data-id="${id}"]`);
-  if (el) { el.scrollIntoView({behavior:'smooth', block:'center'}); el.animate([{filter:'brightness(1.6)'},{filter:'none'}], {duration:1200}); }
+  if (el) { el.scrollIntoView({behavior:'smooth', block:'center'}); el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); }
 }
 
 /* ---------- arquivos ---------- */
@@ -1139,6 +1304,7 @@ async function loadGifs(){
 async function sendGif(url, w, h){
   closePops();
   const rec = { id:uid(), from:'me', kind:'gif', url, w, h, ts:Date.now(), status:'pending' };
+  const replyTo = takeReply(); if (replyTo) rec.replyTo = replyTo;
   await dbPut(rec); addMessage(rec);
   if (!ready) toast('Vai ser entregue assim que ' + (cfg.partner||'o contato') + ' ficar online');
   flushQueue();
@@ -1336,6 +1502,10 @@ function bindUI(){
 
   // cliques nas mensagens
   $('#messages').addEventListener('click', async e => {
+    const jump = e.target.closest('[data-jump]'); if (jump) { jumpTo(jump.dataset.jump); return; }
+    const rc = e.target.closest('[data-react]'); if (rc) { const rec = await dbGet(rc.dataset.react); if (rec) setReaction(rec, rc.textContent.split(' ')[0]); return; }
+    const act = e.target.closest('[data-act]');
+    if (act) { const id = act.closest('.msg').dataset.id; const rec = await dbGet(id); if (rec) messageAction(act.dataset.act, rec, act); return; }
     const lb = e.target.closest('[data-lb]'), sv = e.target.closest('[data-save]'), op = e.target.closest('[data-open]');
     if (lb) openLightbox(await dbGet(lb.dataset.lb));
     if (sv) saveFile(await dbGet(sv.dataset.save));
@@ -1343,6 +1513,16 @@ function bindUI(){
   });
 
   // gavetas
+  $('#replyCancel').onclick = () => { replyingTo = null; $('#replyBar').classList.add('hidden'); };
+  $('#openGames').onclick = () => { closeDrawers(); renderGameList(); $('#games').classList.add('open'); };
+  $('#gClose').onclick = closeGame;
+  $('#callVoice').onclick = () => startCall(false);
+  $('#callVideo').onclick = () => startCall(true);
+  $('#cHang').onclick = () => endCall(call && call.status === 'ringing' && call.dir === 'out' ? 'Chamada cancelada' : '');
+  $('#cMic').onclick = toggleMic;
+  $('#cCam').onclick = toggleCam;
+  $('#cScreen').onclick = toggleScreen;
+  document.addEventListener('click', e => { const rp = $('#reactPop'); if (rp && !e.composedPath().includes(rp) && !e.target.closest('[data-act="react"]')) rp.remove(); });
   $('#openGallery').onclick = () => { closeDrawers(); $('#gallery').classList.add('open'); renderGallery(); };
   $('#openSettings').onclick = () => { closeDrawers(); $('#cfgName').value = cfg.name; $('#settings').classList.add('open'); };
   document.querySelectorAll('[data-close]').forEach(b => b.onclick = closeDrawers);
@@ -1390,8 +1570,490 @@ function bindUI(){
   $('#lbClose').onclick = closeLightbox;
   $('#lightbox').onclick = e => { if (e.target.id === 'lightbox') closeLightbox(); };
   $('#lbSave').onclick = () => lbMsg && saveFile(lbMsg);
-  document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeLightbox(); closeDrawers(); closePops(); closeModal(); } });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeLightbox(); closeDrawers(); closePops(); closeModal(); const rp = $('#reactPop'); if (rp) rp.remove(); } });
   initUpdates();
+}
+
+/* =========================================================
+   RESPONDER, REAÇÕES, EDITAR, APAGAR
+   ========================================================= */
+let replyingTo = null;
+const previewOf = m => kindLabel(m).replace(/\s+/g, ' ').slice(0, 120);
+const flipReply = r => ({ id: r.id, from: r.from === 'me' ? 'them' : 'me', preview: r.preview });
+function takeReply(){ const r = replyingTo; replyingTo = null; $('#replyBar').classList.add('hidden'); return r; }
+function rerender(rec){
+  const el = document.querySelector(`#messages [data-id="${rec.id}"]`);
+  if (el) el.replaceWith(buildMessage(rec));
+  scheduleHome();
+}
+// operações (reação/edição/exclusão) ficam numa fila se o contato estiver offline
+const ops = { get(){ try { return JSON.parse(localStorage.getItem('nos.ops')) || []; } catch { return []; } }, set(v){ localStorage.setItem('nos.ops', JSON.stringify(v)); } };
+function sendOp(o){ if (ready) sendJSON(o); else ops.set([...ops.get(), o]); }
+function flushOps(){ if (!ready) return; const list = ops.get(); ops.set([]); list.forEach(o => sendJSON(o)); }
+async function applyOp(m){
+  const rec = await dbGet(m.id); if (!rec) return;
+  if (m.t === 'react') { rec.reactions = { ...(rec.reactions || {}), them: m.emoji || null }; }
+  else if (m.t === 'edit') { if (rec.from !== 'them' || rec.kind !== 'text') return; rec.text = m.text; rec.edited = m.at || Date.now(); }
+  else if (m.t === 'del') { if (rec.from !== 'them') return; wipe(rec); }
+  await dbPut(rec); rerender(rec);
+}
+function wipe(rec){
+  rec.deleted = true;
+  delete rec.blob; delete rec.text; delete rec.caption; delete rec.url; delete rec.reactions; delete rec.replyTo;
+  if (urls.has(rec.id)) { URL.revokeObjectURL(urls.get(rec.id)); urls.delete(rec.id); }
+}
+async function setReaction(rec, emoji){
+  const cur = (rec.reactions || {}).me;
+  const next = cur === emoji ? null : emoji;
+  rec.reactions = { ...(rec.reactions || {}), me: next };
+  await dbPut(rec); rerender(rec);
+  sendOp({ t:'react', id: rec.id, emoji: next });
+}
+function messageAction(act, rec, btn){
+  if (act === 'reply') {
+    replyingTo = { id: rec.id, from: rec.from, preview: previewOf(rec) };
+    $('#replyWho').textContent = 'Respondendo a ' + (rec.from === 'me' ? 'você mesmo' : (cfg.partner || 'Contato'));
+    $('#replyText').textContent = replyingTo.preview;
+    $('#replyBar').classList.remove('hidden'); $('#input').focus();
+  } else if (act === 'react') {
+    const old = $('#reactPop'); if (old) old.remove();
+    const pop = document.createElement('div'); pop.id = 'reactPop';
+    ['👍','❤️','😂','😮','😢','🔥','🎉','👀'].forEach(e => {
+      const b = document.createElement('button'); b.textContent = e;
+      b.onclick = () => { pop.remove(); setReaction(rec, e); };
+      pop.append(b);
+    });
+    document.body.append(pop);
+    const r = btn.getBoundingClientRect();
+    pop.style.top = Math.max(8, r.top - 52) + 'px';
+    pop.style.left = Math.min(window.innerWidth - pop.offsetWidth - 8, Math.max(8, r.left - 40)) + 'px';
+  } else if (act === 'edit') {
+    formModal('Editar mensagem', 'A mensagem também muda no computador do contato.', [{ id:'text', label:'Texto', type:'text' }], 'Salvar', async v => {
+      const t = v.text.trim(); if (!t) return 'A mensagem não pode ficar vazia.';
+      if (t === rec.text) return;
+      rec.text = t; rec.edited = Date.now(); await dbPut(rec); rerender(rec);
+      sendOp({ t:'edit', id: rec.id, text: t, at: rec.edited });
+    });
+    setTimeout(() => { const i = $('#fm_text'); if (i) { i.value = rec.text; i.select(); } }, 60);
+  } else if (act === 'del') {
+    const mine = rec.from === 'me';
+    openModal(`<h3>Apagar mensagem?</h3><p>${mine ? 'Ela será apagada aqui e no computador do contato.' : 'Ela será apagada só neste computador.'}</p>
+      <div class="row2"><button class="btn ghost" id="mCancel">Cancelar</button><button class="btn danger" id="mOk">Apagar</button></div>`);
+    $('#mCancel').onclick = closeModal;
+    $('#mOk').onclick = async () => {
+      closeModal(); wipe(rec); await dbPut(rec); rerender(rec);
+      if (mine) sendOp({ t:'del', id: rec.id });
+    };
+  }
+}
+
+/* =========================================================
+   SALA DE JOGOS
+   ========================================================= */
+const GAMES = {
+  velha: { nome:'Jogo da velha', icon:'⭕', desc:'3 em linha, clássico e rápido' },
+  lig4:  { nome:'Lig 4',          icon:'🔴', desc:'Solte as peças e faça 4 em linha' },
+  naval: { nome:'Batalha naval',  icon:'🚢', desc:'Afunde os 5 navios do adversário' },
+};
+let game = null, outInvite = null;
+const scores = {
+  get(){ try { return JSON.parse(localStorage.getItem('nos.scores')) || {}; } catch { return {}; } },
+  add(kind, res){ const s = this.get(); const k = s[kind] || { v:0, d:0, e:0 }; k[res]++; s[kind] = k; localStorage.setItem('nos.scores', JSON.stringify(s)); },
+};
+function renderGameList(){
+  const l = $('#gameList'); l.innerHTML = '';
+  for (const [k, g] of Object.entries(GAMES)) {
+    const b = document.createElement('button'); b.className = 'gamecard';
+    b.innerHTML = `<span class="gi">${g.icon}</span><div><b>${g.nome}</b><small>${g.desc}</small></div>`;
+    b.onclick = () => inviteGame(k);
+    l.append(b);
+  }
+  const s = scores.get();
+  $('#scoreBoard').innerHTML = `<span class="h">Jogo</span><span class="h">Vitórias</span><span class="h">Derrotas</span><span class="h">Empates</span>` +
+    Object.entries(GAMES).map(([k, g]) => { const x = s[k] || { v:0, d:0, e:0 }; return `<span>${g.nome}</span><b>${x.v}</b><b>${x.d}</b><b>${x.e}</b>`; }).join('');
+}
+function inviteGame(kind){
+  if (!ready) return toast((cfg.partner || 'O contato') + ' precisa estar online para jogar');
+  if (game && !game.over) return toast('Termine o jogo atual primeiro');
+  outInvite = { gid: uid(), kind };
+  sendJSON({ t:'game', a:'invite', gid: outInvite.gid, kind });
+  closeDrawers();
+  toast(`Convite para ${GAMES[kind].nome} enviado. Aguardando ${cfg.partner || 'o contato'}…`);
+}
+function onGameMsg(m){
+  const who = cfg.partner || 'O contato';
+  if (m.a === 'invite') {
+    if (!GAMES[m.kind]) return;
+    if (game && !game.over) { sendJSON({ t:'game', a:'busy', gid: m.gid }); return; }
+    notify(who, 'Convite para jogar ' + GAMES[m.kind].nome);
+    openModal(`<h3>${GAMES[m.kind].icon} ${esc(who)} quer jogar ${GAMES[m.kind].nome}</h3><p>Aceitar o convite?</p>
+      <div class="row2"><button class="btn ghost" id="mCancel">Recusar</button><button class="btn" id="mOk">Jogar</button></div>`);
+    $('#mCancel').onclick = () => { closeModal(); sendJSON({ t:'game', a:'decline', gid: m.gid }); };
+    $('#mOk').onclick = () => {
+      closeModal();
+      if (!ready) return toast('A conexão caiu');
+      const inviterStarts = Math.random() < .5;
+      sendJSON({ t:'game', a:'accept', gid: m.gid, kind: m.kind, youStart: inviterStarts });
+      startGame(m.kind, m.gid, !inviterStarts);
+    };
+    return;
+  }
+  if (m.a === 'accept') { if (outInvite && outInvite.gid === m.gid) { outInvite = null; startGame(m.kind, m.gid, !!m.youStart); } return; }
+  if (m.a === 'decline') { outInvite = null; toast(who + ' recusou o convite'); return; }
+  if (m.a === 'busy') { outInvite = null; toast(who + ' está em outro jogo'); return; }
+  if (!game || game.gid !== m.gid) return;
+  if (m.a === 'quit') { if (!game.over) { game.over = true; game.result = 'quit'; } renderGame(); toast(who + ' saiu do jogo'); return; }
+  GAME_IMPL[game.kind].remote(m);
+  renderGame();
+}
+function startGame(kind, gid, iStart){
+  game = { kind, gid, iStart, turn: iStart ? 'me' : 'them', over: false, result: null };
+  GAME_IMPL[kind].init(game);
+  closeDrawers(); closePops();
+  $('#gTitle').textContent = GAMES[kind].icon + ' ' + GAMES[kind].nome;
+  $('#gSub').textContent = 'contra ' + (cfg.partner || 'Contato');
+  $('#gamePanel').classList.remove('hidden');
+  if (view !== 'chat') showView('chat');
+  renderGame();
+}
+function sendMove(o){ sendJSON({ t:'game', gid: game.gid, ...o }); }
+function finish(res){ // res: 'v' (vitória), 'd' (derrota), 'e' (empate)
+  if (game.over) return;
+  game.over = true; game.result = res; scores.add(game.kind, res);
+}
+function renderGame(){
+  if (!game) return;
+  const st = $('#gStatus'), who = cfg.partner || 'Contato';
+  st.className = 'gstatus';
+  const msgs = { v:'🏆 Você venceu!', d:`${who} venceu`, e:'Empate', quit:`${who} saiu do jogo`, drop:'A conexão caiu e o jogo foi encerrado' };
+  if (game.over) st.textContent = msgs[game.result] || 'Fim de jogo';
+  else if (game.phase === 'setup') st.textContent = game.meReady ? `Aguardando ${who} posicionar os navios…` : 'Posicione seus navios';
+  else if (game.turn === 'me') { st.textContent = 'Sua vez'; st.classList.add('my'); }
+  else st.textContent = `Vez de ${who}`;
+  GAME_IMPL[game.kind].render(game, $('#gBoard'));
+  const a = $('#gActions'); a.innerHTML = '';
+  if (game.phase === 'setup' && !game.meReady) {
+    a.innerHTML = '<button class="btn ghost" id="gShuffle">🔀 Sortear de novo</button><button class="btn" id="gReady">Pronto</button>';
+    $('#gShuffle').onclick = () => { game.myShips = placeShips(); renderGame(); };
+    $('#gReady').onclick = () => { game.meReady = true; sendMove({ a:'ready' }); if (game.themReady) game.phase = 'play'; renderGame(); };
+  }
+  if (game.over) {
+    a.innerHTML = '<button class="btn ghost" id="gExit">Fechar</button>' + (ready ? '<button class="btn" id="gAgain">Revanche</button>' : '');
+    $('#gExit').onclick = closeGame;
+    if (ready) $('#gAgain').onclick = () => { const k = game.kind; hideGame(); inviteGame(k); };
+  }
+}
+function hideGame(){ $('#gamePanel').classList.add('hidden'); }
+function closeGame(){
+  if (game && !game.over) {
+    openModal(`<h3>Sair do jogo?</h3><p>A partida será encerrada para os dois.</p><div class="row2"><button class="btn ghost" id="mCancel">Continuar jogando</button><button class="btn danger" id="mOk">Sair</button></div>`);
+    $('#mCancel').onclick = closeModal;
+    $('#mOk').onclick = () => { closeModal(); sendMove({ a:'quit' }); game.over = true; game.result = 'quit-me'; game = null; hideGame(); };
+    return;
+  }
+  game = null; hideGame();
+}
+const lineWin = (cells, lines) => { for (const l of lines) { const v = cells[l[0]]; if (v && l.every(i => cells[i] === v)) return l; } return null; };
+const TTT_LINES = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+function c4Win(g){ // g[r][c]
+  const dirs = [[0,1],[1,0],[1,1],[1,-1]];
+  for (let r = 0; r < 6; r++) for (let c = 0; c < 7; c++) {
+    const v = g[r][c]; if (!v) continue;
+    for (const [dr, dc] of dirs) {
+      const cells = [0,1,2,3].map(k => [r + dr*k, c + dc*k]);
+      if (cells.every(([y, x]) => y >= 0 && y < 6 && x >= 0 && x < 7 && g[y][x] === v)) return cells;
+    }
+  }
+  return null;
+}
+const SHIPS = [5, 4, 3, 3, 2];
+function placeShips(){
+  for (;;) {
+    const occ = new Set(), ships = [];
+    let ok = true;
+    for (const len of SHIPS) {
+      let placed = false;
+      for (let t = 0; t < 200 && !placed; t++) {
+        const hor = Math.random() < .5, x = Math.floor(Math.random() * (hor ? 11 - len : 10)), y = Math.floor(Math.random() * (hor ? 10 : 11 - len));
+        const cells = Array.from({ length: len }, (_, k) => hor ? (y*10 + x + k) : ((y + k)*10 + x));
+        // não encosta em outros navios
+        const near = c => { const cy = Math.floor(c/10), cx = c % 10; for (let dy=-1; dy<=1; dy++) for (let dx=-1; dx<=1; dx++) { const ny=cy+dy, nx=cx+dx; if (ny>=0&&ny<10&&nx>=0&&nx<10&&occ.has(ny*10+nx)) return true; } return false; };
+        if (cells.some(near)) continue;
+        cells.forEach(c => occ.add(c)); ships.push({ cells, hits: [] }); placed = true;
+      }
+      if (!placed) { ok = false; break; }
+    }
+    if (ok) return ships;
+  }
+}
+const GAME_IMPL = {
+  velha: {
+    init(g){ g.cells = Array(9).fill(null); g.sym = { me: g.iStart ? 'X' : 'O', them: g.iStart ? 'O' : 'X' }; },
+    play(g, i, who){
+      if (g.over || g.cells[i]) return;
+      g.cells[i] = who; g.turn = who === 'me' ? 'them' : 'me';
+      g.win = lineWin(g.cells, TTT_LINES);
+      if (g.win) finish(who === 'me' ? 'v' : 'd'); else if (g.cells.every(Boolean)) finish('e');
+    },
+    remote(m){ if (m.a === 'move' && game.turn === 'them') this.play(game, m.i, 'them'); },
+    render(g, el){
+      el.innerHTML = ''; const b = document.createElement('div'); b.className = 'ttt';
+      g.cells.forEach((v, i) => {
+        const btn = document.createElement('button');
+        btn.textContent = v ? g.sym[v] : '';
+        btn.style.color = v === 'me' ? 'var(--a1)' : '#fff';
+        btn.disabled = g.over || !!v || g.turn !== 'me' || !ready;
+        if (g.win && g.win.includes(i)) btn.classList.add('win');
+        btn.onclick = () => { this.play(g, i, 'me'); sendMove({ a:'move', i }); renderGame(); };
+        b.append(btn);
+      });
+      el.append(b);
+    },
+  },
+  lig4: {
+    init(g){ g.grid = Array.from({ length: 6 }, () => Array(7).fill(null)); g.color = { me: g.iStart ? 'p1' : 'p2', them: g.iStart ? 'p2' : 'p1' }; },
+    drop(g, c, who){
+      if (g.over) return false;
+      for (let r = 5; r >= 0; r--) if (!g.grid[r][c]) {
+        g.grid[r][c] = who; g.turn = who === 'me' ? 'them' : 'me';
+        g.win = c4Win(g.grid);
+        if (g.win) finish(who === 'me' ? 'v' : 'd'); else if (g.grid[0].every(Boolean)) finish('e');
+        return true;
+      }
+      return false;
+    },
+    remote(m){ if (m.a === 'move' && game.turn === 'them') this.drop(game, m.c, 'them'); },
+    render(g, el){
+      el.innerHTML = ''; const b = document.createElement('div'); b.className = 'c4';
+      const can = !g.over && g.turn === 'me' && ready;
+      if (can) b.classList.add('can');
+      for (let r = 0; r < 6; r++) for (let c = 0; c < 7; c++) {
+        const btn = document.createElement('button'); const v = g.grid[r][c];
+        if (v) btn.classList.add(g.color[v]);
+        if (g.win && g.win.some(([y, x]) => y === r && x === c)) btn.classList.add('win');
+        btn.disabled = !can || !!g.grid[0][c];
+        btn.title = 'Coluna ' + (c + 1);
+        btn.onclick = () => { if (this.drop(g, c, 'me')) { sendMove({ a:'move', c }); renderGame(); } };
+        b.append(btn);
+      }
+      const legend = document.createElement('p'); legend.className = 'hint center';
+      legend.innerHTML = `Você: ${g.color.me === 'p1' ? '🔴' : '🟡'} · ${esc(cfg.partner || 'Contato')}: ${g.color.them === 'p1' ? '🔴' : '🟡'}`;
+      el.append(b, legend);
+    },
+  },
+  naval: {
+    init(g){ g.phase = 'setup'; g.myShips = placeShips(); g.shotsAtMe = {}; g.myShots = {}; g.meReady = false; g.themReady = false; },
+    remote(m){
+      const g = game;
+      if (m.a === 'ready') { g.themReady = true; if (g.meReady) g.phase = 'play'; }
+      else if (m.a === 'shot' && g.turn === 'them' && g.phase === 'play') {
+        const c = m.c; if (g.shotsAtMe[c]) return;
+        const ship = g.myShips.find(s => s.cells.includes(c));
+        let sunk = null;
+        if (ship) { ship.hits.push(c); if (ship.hits.length === ship.cells.length) sunk = ship.cells; }
+        g.shotsAtMe[c] = ship ? 'hit' : 'miss';
+        if (sunk) sunk.forEach(x => g.shotsAtMe[x] = 'sunk');
+        const lost = g.myShips.every(s => s.hits.length === s.cells.length);
+        sendMove({ a:'result', c, hit: !!ship, sunk, lost });
+        g.turn = 'me';
+        if (lost) finish('d');
+      } else if (m.a === 'result') {
+        g.myShots[m.c] = m.hit ? 'hit' : 'miss';
+        if (m.sunk) m.sunk.forEach(x => g.myShots[x] = 'sunk');
+        if (m.sunk && !m.lost) toast('💥 Você afundou um navio de ' + m.sunk.length + ' casas!');
+        g.turn = 'them';
+        if (m.lost) finish('v');
+      }
+    },
+    render(g, el){
+      el.innerHTML = '<div class="navalwrap"><div><h4>Seu mar</h4><div class="sea" id="seaMe"></div></div><div><h4>Mar do adversário</h4><div class="sea" id="seaThem"></div></div></div>';
+      const me = el.querySelector('#seaMe'), them = el.querySelector('#seaThem');
+      const shipCells = new Set(g.myShips.flatMap(s => s.cells));
+      for (let c = 0; c < 100; c++) {
+        const d = document.createElement('div');
+        const shot = g.shotsAtMe[c];
+        if (shot) d.classList.add(shot); else if (shipCells.has(c)) d.classList.add('ship');
+        me.append(d);
+      }
+      const can = g.phase === 'play' && !g.over && g.turn === 'me' && ready && !g.waiting;
+      if (can) them.classList.add('can');
+      for (let c = 0; c < 100; c++) {
+        const b = document.createElement('button'); const s = g.myShots[c];
+        if (s) b.classList.add(s);
+        b.disabled = !can || !!s;
+        b.onclick = () => { g.turn = 'wait'; sendMove({ a:'shot', c }); renderGame(); };
+        them.append(b);
+      }
+      if (g.phase === 'setup') them.style.opacity = .4;
+    },
+  },
+};
+
+/* =========================================================
+   CHAMADAS DE VOZ E VÍDEO (+ compartilhar tela)
+   ========================================================= */
+let call = null, ringTimer = null, callTick = null;
+const partnerPeerId = () => role === 'a' ? ids.b : ids.a;
+const fmtDur = s => `${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,'0')}`;
+function callLabel(m){
+  const tipo = m.video ? 'vídeo' : 'voz';
+  if (m.dur) return `${m.video ? '🎥' : '📞'} Chamada de ${tipo} <small>· ${fmtDur(m.dur/1000)}</small>`;
+  return `${m.video ? '🎥' : '📞'} Chamada de ${tipo} <small>· ${m.from === 'me' ? 'não atendida' : 'perdida'}</small>`;
+}
+function ringOnce(){ try { const a = new AudioContext(); [660, 880].forEach((f, i) => { const o = a.createOscillator(), g = a.createGain(); o.frequency.value = f; o.connect(g); g.connect(a.destination); const t = a.currentTime + i*0.2; g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.12, t+0.03); g.gain.exponentialRampToValueAtTime(0.0001, t+0.35); o.start(t); o.stop(t+0.4); }); } catch {} }
+function blankVideoTrack(){
+  const c = document.createElement('canvas'); c.width = 320; c.height = 180;
+  const x = c.getContext('2d'); x.fillStyle = '#000'; x.fillRect(0, 0, 320, 180);
+  const t = c.captureStream(1).getVideoTracks()[0];
+  setInterval(() => x.fillRect(0, 0, 1, 1), 1000); // mantém o fluxo vivo
+  return t;
+}
+async function getMedia(video){
+  const s = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true }, video: video ? { width: 1280, height: 720 } : false });
+  const cam = s.getVideoTracks()[0] || null;
+  const blank = blankVideoTrack();
+  if (!cam) s.addTrack(blank); // sempre há uma faixa de vídeo, para poder compartilhar a tela depois
+  return { stream: s, cam, blank };
+}
+function showCall(status){
+  const v = $('#callView'); v.classList.remove('hidden');
+  $('#callAvatar').textContent = initial(cfg.partner);
+  $('#callName').textContent = cfg.partner || 'Contato';
+  $('#callStatus').textContent = status;
+  $('#callInfo').className = 'callinfo' + (call && call.status === 'ringing' ? ' ringing' : '');
+  updateCallButtons();
+}
+function updateCallButtons(){
+  if (!call) return;
+  const mic = call.media && call.media.stream.getAudioTracks()[0];
+  $('#cMic').classList.toggle('off', !!mic && !mic.enabled); $('#cMic').textContent = mic && !mic.enabled ? '🔇' : '🎙️';
+  $('#cCam').classList.toggle('hidden', !(call.media && call.media.cam));
+  $('#cCam').classList.toggle('off', !!(call.media && call.media.cam && !call.media.cam.enabled));
+  $('#cScreen').classList.toggle('hidden', call.status !== 'active');
+  $('#cScreen').classList.toggle('off', !!call.screen);
+  const lv = $('#localVideo');
+  const showLocal = call.screen || (call.media && call.media.cam && call.media.cam.enabled);
+  lv.classList.toggle('off', !showLocal); lv.classList.toggle('screen', !!call.screen);
+}
+function setRemoteVideo(on){
+  $('#remoteVideo').classList.toggle('off', !on);
+  $('#callInfo').className = 'callinfo' + (on ? ' small' : '');
+}
+async function startCall(video){
+  if (!ready) return toast((cfg.partner || 'O contato') + ' precisa estar online para receber a chamada');
+  if (call) return;
+  call = { dir: 'out', video, status: 'ringing' };
+  try { call.media = await getMedia(video); }
+  catch (e) { call = null; return toast('Não foi possível acessar ' + (video ? 'a câmera/microfone' : 'o microfone') + ': ' + e.message); }
+  $('#localVideo').srcObject = call.media.stream;
+  showCall('Chamando…');
+  sendJSON({ t:'call', a:'invite', video });
+  ringOnce(); ringTimer = setInterval(ringOnce, 2500);
+  call.timeout = setTimeout(() => { if (call && call.status === 'ringing') endCall('Sem resposta'); }, 45000);
+}
+function onCallMsg(m){
+  const who = cfg.partner || 'O contato';
+  if (m.a === 'invite') {
+    if (call) { sendJSON({ t:'call', a:'busy' }); return; }
+    call = { dir: 'in', video: !!m.video, status: 'ringing' };
+    notify(who, m.video ? '🎥 Chamada de vídeo' : '📞 Chamada de voz');
+    ringOnce(); ringTimer = setInterval(ringOnce, 2000);
+    openModal(`<h3>${m.video ? '🎥 Chamada de vídeo' : '📞 Chamada de voz'}</h3><p>${esc(who)} está ligando.</p>
+      <div class="row2"><button class="btn danger" id="mCancel">Recusar</button><button class="btn" id="mOk">Atender</button></div>`);
+    $('#mCancel').onclick = () => { closeModal(); sendJSON({ t:'call', a:'decline' }); endCall('', false); };
+    $('#mOk').onclick = async () => {
+      closeModal(); clearInterval(ringTimer);
+      try { call.media = await getMedia(call.video); }
+      catch (e) { sendJSON({ t:'call', a:'decline' }); endCall('Não foi possível acessar o microfone/câmera: ' + e.message, false); return; }
+      call.status = 'connecting';
+      $('#localVideo').srcObject = call.media.stream;
+      showCall('Conectando…');
+      sendJSON({ t:'call', a:'accept' });
+    };
+    return;
+  }
+  if (!call) return;
+  if (m.a === 'accept' && call.dir === 'out' && call.status === 'ringing') {
+    clearInterval(ringTimer); clearTimeout(call.timeout);
+    call.status = 'connecting'; showCall('Conectando…');
+    wireMedia(peer.call(partnerPeerId(), call.media.stream, { metadata: { nos: 1 } }));
+  }
+  else if (m.a === 'decline') endCall(who + ' recusou a chamada', false);
+  else if (m.a === 'busy') endCall(who + ' está em outra chamada', false);
+  else if (m.a === 'end') endCall(call.status === 'ringing' ? '' : 'Chamada encerrada', false);
+  else if (m.a === 'video') { call.remoteOn = !!m.on; if (call.status === 'active') setRemoteVideo(call.remoteOn); }
+}
+function onIncomingMedia(mc){
+  if (!call || call.dir !== 'in' || !call.media) { try { mc.close(); } catch {} return; }
+  mc.answer(call.media.stream);
+  wireMedia(mc);
+}
+function wireMedia(mc){
+  call.mc = mc;
+  mc.on('stream', remote => {
+    if (!call) return;
+    $('#remoteVideo').srcObject = remote; $('#remoteVideo').play().catch(() => {});
+    if (call.status !== 'active') {
+      call.status = 'active'; call.start = Date.now();
+      showCall('00:00');
+      setRemoteVideo(call.remoteOn !== undefined ? call.remoteOn : call.video);
+      sendJSON({ t:'call', a:'video', on: !!(call.media.cam && call.media.cam.enabled) });
+      callTick = setInterval(() => { if (call && call.start) $('#callStatus').textContent = fmtDur((Date.now() - call.start)/1000); }, 1000);
+    }
+  });
+  mc.on('close', () => { if (call && call.mc === mc) endCall('Chamada encerrada', false); });
+  mc.on('error', () => { if (call && call.mc === mc) endCall('Falha na chamada', false); });
+}
+async function endCall(reason, notifyPeer = true){
+  if (!call) return;
+  const c = call; call = null;
+  if (notifyPeer && ready) sendJSON({ t:'call', a:'end' });
+  clearInterval(ringTimer); clearInterval(callTick); clearTimeout(c.timeout);
+  try { c.mc && c.mc.close(); } catch {}
+  if (c.media) { c.media.stream.getTracks().forEach(t => t.stop()); c.media.blank.stop(); }
+  if (c.screen) c.screen.stop();
+  $('#remoteVideo').srcObject = null; $('#localVideo').srcObject = null;
+  $('#callView').classList.add('hidden'); setRemoteVideo(false);
+  if (!$('#modal').classList.contains('hidden') && /Chamada|ligando/.test($('#modalCard').textContent)) closeModal();
+  const rec = { id: uid(), from: c.dir === 'out' ? 'me' : 'them', kind: 'call', video: c.video, dur: c.start ? Date.now() - c.start : 0, ts: c.start || Date.now(), status: 'got' };
+  await dbPut(rec); addMessage(rec); scheduleHome();
+  if (reason) toast(reason);
+}
+function toggleMic(){
+  const t = call && call.media && call.media.stream.getAudioTracks()[0]; if (!t) return;
+  t.enabled = !t.enabled; updateCallButtons();
+}
+function videoSender(){ return call && call.mc && call.mc.peerConnection && call.mc.peerConnection.getSenders().find(s => s.track && s.track.kind === 'video'); }
+function toggleCam(){
+  const cam = call && call.media && call.media.cam; if (!cam) return;
+  cam.enabled = !cam.enabled;
+  if (!call.screen) sendJSON({ t:'call', a:'video', on: cam.enabled });
+  updateCallButtons();
+}
+async function toggleScreen(){
+  if (!call || call.status !== 'active') return;
+  const sender = videoSender(); if (!sender) return toast('Compartilhamento de tela indisponível nesta chamada');
+  if (call.screen) { stopScreen(); return; }
+  try {
+    const s = await navigator.mediaDevices.getDisplayMedia({ video: { frameRate: 15 }, audio: false });
+    const track = s.getVideoTracks()[0];
+    await sender.replaceTrack(track);
+    call.screen = track;
+    $('#localVideo').srcObject = new MediaStream([track]);
+    track.onended = () => { if (call && call.screen === track) stopScreen(); };
+    sendJSON({ t:'call', a:'video', on: true });
+    updateCallButtons();
+  } catch (e) { if (e.name !== 'NotAllowedError') toast('Não foi possível compartilhar a tela: ' + e.message); }
+}
+async function stopScreen(){
+  if (!call || !call.screen) return;
+  const t = call.screen; call.screen = null; t.stop();
+  const sender = videoSender();
+  const back = call.media.cam || call.media.blank;
+  if (sender) await sender.replaceTrack(back);
+  $('#localVideo').srcObject = call.media.stream;
+  sendJSON({ t:'call', a:'video', on: !!(call.media.cam && call.media.cam.enabled) });
+  updateCallButtons();
 }
 
 /* ---------- inicialização e login ---------- */
@@ -1408,6 +2070,8 @@ function showLogin(){
   setTimeout(() => ($('#lUser').value ? $('#lPass') : $('#lUser')).focus(), 50);
 }
 function lockApp(){
+  if (call) endCall('', true);
+  if (game) { game = null; hideGame(); }
   cleanupPeer(); closeDrawers(); closePops(); closeModal();
   session.code = null; session.key = null; presence.state = 'wait';
   showLogin();

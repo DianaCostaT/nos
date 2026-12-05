@@ -8,6 +8,10 @@ App de mensagens diretas para Windows entre **dois computadores**, para comparti
   <img src="docs/galeria.png" width="32%">
 </p>
 <p align="center">
+  <img src="docs/conversa.png" width="48%">
+  <img src="docs/jogos.png" width="48%">
+</p>
+<p align="center">
   <img src="docs/emojis.png" width="48%">
   <img src="docs/temas.png" width="48%">
 </p>
@@ -17,7 +21,9 @@ App de mensagens diretas para Windows entre **dois computadores**, para comparti
 - 🔐 Login com usuário e senha; o código de pareamento fica criptografado com a senha
 - 👥 Tela de contatos com status online, "visto por último", última mensagem e não lidas
 - 📦 Instalador **MSI** convencional, listado em *Aplicativos instalados*
-- 💬 Mensagens de texto com links clicáveis
+- 💬 Mensagens de texto com links clicáveis, respostas com citação, reações, edição e exclusão
+- 🎮 Sala de jogos: jogo da velha, Lig 4 e batalha naval, com placar
+- 📞 Chamadas de voz e vídeo diretas, com compartilhamento de tela
 - 📷 Fotos, 🎬 vídeos e 📄 arquivos: clipe, arrastar e soltar ou **Ctrl+V**
 - 🖼️ Galeria com abas: Mídia · Links · Arquivos
 - 🟢 Status online, "digitando…", 🕓 pendente / ✓✓ entregue
