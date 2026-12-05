@@ -608,7 +608,7 @@ const $ = s => document.querySelector(s);
 const CHUNK = 64 * 1024;
 const MAX_BUFFER = 4 * 1024 * 1024;
 const PROTO = 1;
-const APP_VERSION = '2.1.0';
+const APP_VERSION = '2.1.1';
 const REPO = 'DianaCostaT/nos';
 const RAW = `https://raw.githubusercontent.com/${REPO}/main/`;
 
@@ -1170,19 +1170,33 @@ function showTyping(){
   clearTimeout(typingT); typingT = setTimeout(() => { $('#typing').textContent = ''; presence.typing = false; renderPresence(); }, 3000);
 }
 
-/* ---------- notificações e som ---------- */
-function beep(){
-  if (!cfg.sound) return;
+/* ---------- notificações e som ----------
+   Um único AudioContext, criado só na hora de tocar, em modo "playback" (sem o fluxo de
+   baixa latência que interfere no áudio de outros programas) e FECHADO logo depois:
+   assim o Nós não segura o dispositivo de som enquanto está parado. */
+let sndCtx = null, sndCloseT = null;
+function playTones(tones, vol){
   try {
-    const a = new (window.AudioContext||window.webkitAudioContext)();
-    [880, 1320].forEach((f, i) => {
+    if (!sndCtx || sndCtx.state === 'closed') sndCtx = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: 'playback' });
+    const a = sndCtx;
+    if (a.state === 'suspended') a.resume().catch(() => {});
+    let end = 0;
+    for (const { f, at, dur } of tones) {
       const o = a.createOscillator(), g = a.createGain();
       o.type = 'sine'; o.frequency.value = f; o.connect(g); g.connect(a.destination);
-      const t = a.currentTime + i*0.12;
-      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.15, t+0.02); g.gain.exponentialRampToValueAtTime(0.0001, t+0.25);
-      o.start(t); o.stop(t+0.3);
-    });
+      const t = a.currentTime + 0.05 + at;
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + dur - 0.05);
+      o.start(t); o.stop(t + dur);
+      o.onended = () => { o.disconnect(); g.disconnect(); };
+      end = Math.max(end, at + dur);
+    }
+    clearTimeout(sndCloseT);
+    sndCloseT = setTimeout(() => { if (sndCtx === a) { sndCtx = null; a.close().catch(() => {}); } }, (end + 1) * 1000);
   } catch {}
+}
+function beep(){
+  if (!cfg.sound) return;
+  playTones([{ f: 880, at: 0, dur: 0.3 }, { f: 1320, at: 0.12, dur: 0.3 }], 0.15);
 }
 function notify(title, body){
   beep();
@@ -2038,7 +2052,7 @@ function callLabel(m){
   if (m.dur) return `${m.video ? '🎥' : '📞'} Chamada de ${tipo} <small>· ${fmtDur(m.dur/1000)}</small>`;
   return `${m.video ? '🎥' : '📞'} Chamada de ${tipo} <small>· ${m.from === 'me' ? 'não atendida' : 'perdida'}</small>`;
 }
-function ringOnce(){ try { const a = new AudioContext(); [660, 880].forEach((f, i) => { const o = a.createOscillator(), g = a.createGain(); o.frequency.value = f; o.connect(g); g.connect(a.destination); const t = a.currentTime + i*0.2; g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.12, t+0.03); g.gain.exponentialRampToValueAtTime(0.0001, t+0.35); o.start(t); o.stop(t+0.4); }); } catch {} }
+function ringOnce(){ playTones([{ f: 660, at: 0, dur: 0.4 }, { f: 880, at: 0.2, dur: 0.4 }], 0.12); }
 function blankVideoTrack(){
   const c = document.createElement('canvas'); c.width = 320; c.height = 180;
   const x = c.getContext('2d'); x.fillStyle = '#000'; x.fillRect(0, 0, 320, 180);
@@ -2150,7 +2164,7 @@ async function endCall(reason, notifyPeer = true){
   try { c.mc && c.mc.close(); } catch {}
   if (c.media) { c.media.stream.getTracks().forEach(t => t.stop()); c.media.blank.stop(); }
   if (c.screen) c.screen.stop();
-  $('#remoteVideo').srcObject = null; $('#localVideo').srcObject = null;
+  for (const v of [$('#remoteVideo'), $('#localVideo')]) { try { v.pause(); } catch {} v.srcObject = null; v.removeAttribute('src'); v.load(); }
   $('#callView').classList.add('hidden'); setRemoteVideo(false);
   if (!$('#modal').classList.contains('hidden') && /Chamada|ligando/.test($('#modalCard').textContent)) closeModal();
   const rec = { id: uid(), from: c.dir === 'out' ? 'me' : 'them', kind: 'call', video: c.video, dur: c.start ? Date.now() - c.start : 0, ts: c.start || Date.now(), status: 'got' };

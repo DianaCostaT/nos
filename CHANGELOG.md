@@ -3,6 +3,10 @@
 O app lê este arquivo para mostrar "o que mudou" antes de atualizar.
 Formato: uma seção `## X.Y.Z` por versão, com itens começando por `-`.
 
+## 2.1.1
+- Corrige o Nós atrapalhando o som de outros programas: os avisos sonoros abriam uma conexão de áudio de baixa latência a cada mensagem e nunca a fechavam. Agora há uma só, em modo de reprodução comum, fechada logo depois de tocar
+- Ao fim das chamadas, câmera, microfone e elementos de vídeo são liberados por completo
+
 ## 2.1.0
 - Foto de perfil: escolha uma imagem, ajuste o enquadramento (arrastar e zoom) e ela aparece para o contato
 - A foto aparece na tela de contatos, no topo da conversa e nas chamadas; dá para trocar clicando no seu avatar
