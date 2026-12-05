@@ -1,0 +1,29 @@
+[package]
+name = "nos"
+version = "2.0.0"
+description = "Nós - mensagens diretas ponto a ponto"
+authors = ["DianaCostaT"]
+edition = "2021"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = ["tray-icon"] }
+tauri-plugin-single-instance = "2"
+tauri-plugin-notification = "2"
+tauri-plugin-opener = "2"
+tauri-plugin-dialog = "2"
+serde = { version = "1", features = ["derive"] }
+
+[features]
+default = ["custom-protocol"]
+# embute a interface no executável (sem isto o app procuraria um servidor de desenvolvimento)
+custom-protocol = ["tauri/custom-protocol"]
+
+[profile.release]
+codegen-units = 1
+lto = true
+opt-level = "s"
+panic = "abort"
+strip = true

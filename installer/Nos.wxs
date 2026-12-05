@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
   Instalador MSI do Nós (WiX Toolset v5).
-  Instala por usuário em %LOCALAPPDATA%\Nos (não precisa de administrador) e aparece em
+  App Tauri (Nos.exe) + interface (Nos.html). Instala por usuário em %LOCALAPPDATA%\Nos
+  (não precisa de administrador) e aparece em
   Configurações > Aplicativos > Aplicativos instalados, de onde pode ser desinstalado.
   Gerado pelo GitHub Actions: wix build Nos.wxs -ext WixToolset.UI.wixext -culture pt-BR -d Version=X.Y.Z
 -->
@@ -81,7 +82,10 @@
       <!-- atalhos -->
       <Component Id="cMenuIniciar" Directory="ProgramMenuFolder" Guid="A0F6FC58-BDEF-4E4A-A894-FF4C1BFEC57C">
         <Shortcut Id="scMenu" Name="Nós" Description="Mensagens diretas"
-                  Target="[INSTALLFOLDER]Nos.exe" WorkingDirectory="INSTALLFOLDER" Icon="Nos.ico" />
+                  Target="[INSTALLFOLDER]Nos.exe" WorkingDirectory="INSTALLFOLDER" Icon="Nos.ico">
+          <!-- mesmo identificador do app Tauri: o Windows usa isto para mostrar as notificações como "Nós" -->
+          <ShortcutProperty Key="System.AppUserModel.ID" Value="com.dianacostat.nos" />
+        </Shortcut>
         <RegistryValue Root="HKCU" Key="Software\DianaCostaT\Nos" Name="AtalhoMenu" Type="integer" Value="1" KeyPath="yes" />
       </Component>
       <Component Id="cAreaDeTrabalho" Directory="DesktopFolder" Guid="88C19868-8287-41E7-9730-844D94BE8F1C">

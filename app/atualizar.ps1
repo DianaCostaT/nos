@@ -31,7 +31,11 @@ try {
   Invoke-WebRequest -UseBasicParsing -Uri "https://github.com/$REPO/releases/latest/download/Nos.msi" -OutFile $msi
   if ((Get-Item $msi).Length -lt 100KB) { throw 'O arquivo baixado é pequeno demais para ser o instalador.' }
 
-  # fecha só as janelas do Nós (o resto do navegador continua aberto)
+  # fecha o Nós: o app 2.0 (Nos.exe) e, se houver, janelas da versão 1.x no Edge
+  $exe = Join-Path $dest 'Nos.exe'
+  Get-Process -Name 'Nos' -ErrorAction SilentlyContinue |
+    Where-Object { $_.Path -and ($_.Path -eq $exe) } |
+    ForEach-Object { Stop-Process -Id $_.Id -Force -ErrorAction SilentlyContinue }
   $perfil = "$dest\perfil"
   Get-CimInstance Win32_Process -Filter "Name='msedge.exe' OR Name='chrome.exe'" |
     Where-Object { $_.CommandLine -and $_.CommandLine.Contains($perfil) } |

@@ -1,4 +1,6 @@
 *.zip
 dist/
+build/
+ui/
 .DS_Store
 Thumbs.db

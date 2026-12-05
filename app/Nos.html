@@ -366,6 +366,8 @@ footer{position:relative}
     </div>
     <p class="err" id="sErr"></p>
     <button class="btn" id="sGo">Criar conta</button>
+    <button class="btn ghost hidden" id="sLegacy" style="margin-top:12px">🔄 Transferir histórico da versão anterior</button>
+    <button class="linkbtn" id="sRestore">Restaurar de um backup (.nosbackup)</button>
   </div>
 
   <div class="card glass hidden" id="loginCard">
@@ -545,6 +547,11 @@ footer{position:relative}
       <p class="hint" id="connInfo">—</p>
       <button class="btn ghost" id="reconnect">🔄 Reconectar agora</button>
       <label>Zona de perigo</label>
+      <label>Backup</label>
+      <p class="hint">Um arquivo .nosbackup com todas as mensagens, arquivos e configurações deste computador, criptografado com a sua senha.</p>
+      <button class="btn ghost" id="exportBackup">📦 Exportar backup</button>
+      <button class="btn ghost" id="importBackup">📥 Importar backup</button>
+      <p class="hint" id="backupProgress"></p>
       <button class="btn danger" id="clearHistory">🗑️ Apagar histórico deste computador</button>
       <label>Conta</label>
       <button class="btn ghost" id="changePass">🔑 Alterar senha</button>
@@ -560,6 +567,7 @@ footer{position:relative}
   <div class="lbbar"><button class="iconbtn" id="lbSave" title="Salvar">⬇</button><button class="iconbtn" id="lbClose" title="Fechar">✕</button></div>
 </div>
 <div id="toast" class="glass"></div>
+<input type="file" id="backupInput" accept=".nosbackup" hidden>
 <div id="modal" class="hidden"><div class="card glass" id="modalCard"></div></div>
 
 <script>
@@ -571,7 +579,7 @@ const $ = s => document.querySelector(s);
 const CHUNK = 64 * 1024;
 const MAX_BUFFER = 4 * 1024 * 1024;
 const PROTO = 1;
-const APP_VERSION = '1.4.0';
+const APP_VERSION = '2.0.0';
 const REPO = 'DianaCostaT/nos';
 const RAW = `https://raw.githubusercontent.com/${REPO}/main/`;
 
@@ -610,6 +618,23 @@ const dbPut = m => new Promise((res,rej)=>{ const r=tx('readwrite').put(m); r.on
 const dbGet = id => new Promise(res=>{ const r=tx().get(id); r.onsuccess=()=>res(r.result); r.onerror=()=>res(null); });
 const dbAll = () => new Promise(res=>{ const r=tx().index('ts').getAll(); r.onsuccess=()=>res(r.result||[]); r.onerror=()=>res([]); });
 const dbClear = () => new Promise(res=>{ const r=tx('readwrite').clear(); r.onsuccess=()=>res(); });
+
+/* ---------- Tauri (app 2.0): quando existe, usa recursos nativos ---------- */
+const isTauri = !!(window.__TAURI__ && window.__TAURI__.core);
+const tinvoke = (cmd, args, opts) => window.__TAURI__.core.invoke(cmd, args, opts);
+function openExternal(url){
+  if (isTauri) tinvoke('open_url', { url }).catch(e => toast('Não foi possível abrir: ' + e));
+  else window.open(url, '_blank', 'noopener');
+}
+// links externos abrem no navegador padrão
+document.addEventListener('click', e => {
+  const a = e.target.closest && e.target.closest('a[href^="http"]');
+  if (a && isTauri) { e.preventDefault(); openExternal(a.href); }
+}, true);
+async function nativeFile(cmd, name, blob){
+  const bytes = new Uint8Array(await blob.arrayBuffer());
+  return tinvoke(cmd, bytes, { headers: { 'x-name': encodeURIComponent(name || 'arquivo') } });
+}
 
 /* ---------- conta local (senha) ----------
    A senha nunca é guardada. Dela derivamos (PBKDF2-SHA256) um verificador e uma chave AES-GCM
@@ -708,6 +733,7 @@ function updateBadge(){
   const n = unreadCount.get(), b = $('#cBadge');
   b.textContent = n > 99 ? '99+' : n; b.classList.toggle('hidden', !n);
   document.title = n ? `(${n}) Nós` : 'Nós';
+  if (isTauri) tinvoke('set_unread', { count: n }).catch(() => {});
 }
 function bumpUnread(){ if (!(view === 'chat' && document.hasFocus())) unreadCount.set(unreadCount.get() + 1); scheduleHome(); }
 const dbLast = () => new Promise(res => { const r = tx().index('ts').openCursor(null, 'prev'); r.onsuccess = () => res(r.result ? r.result.value : null); r.onerror = () => res(null); });
@@ -1117,6 +1143,7 @@ function beep(){
 function notify(title, body){
   beep();
   if (document.hasFocus()) return;
+  if (isTauri) { tinvoke('notify', { title: String(title), body: String(body).slice(0, 160) }).catch(() => {}); return; }
   if ('Notification' in window && Notification.permission === 'granted') {
     const n = new Notification(title, { body: String(body).slice(0, 120), silent: true });
     n.onclick = () => { window.focus(); if (session.code) showView('chat'); n.close(); };
@@ -1169,6 +1196,7 @@ function jumpTo(id){
 
 /* ---------- arquivos ---------- */
 function saveFile(m){
+  if (isTauri) { nativeFile('save_file', m.name, m.blob).then(ok => ok && toast('Arquivo salvo ✓')).catch(e => toast('Erro ao salvar: ' + e)); return; }
   const a = document.createElement('a'); a.href = blobURL(m); a.download = m.name || 'arquivo'; document.body.append(a); a.click(); a.remove();
 }
 let lbMsg = null;
@@ -1406,7 +1434,8 @@ function runUpdate(){
   b.innerHTML = `<span class="spin"></span><div class="txt"><b>Atualizando para ${esc(upd.ver)}…</b><small>O Nós vai fechar e abrir de novo sozinho.</small></div>`;
   b.classList.remove('hidden');
   // dispara o atualizador instalado no Windows (atualizar.ps1, registrado pelo instalador)
-  location.href = 'nos-update:' + upd.ver;
+  if (isTauri) tinvoke('run_update').catch(e => toast('Erro ao iniciar o atualizador: ' + e));
+  else location.href = 'nos-update:' + upd.ver;
   clearTimeout(updTimer);
   updTimer = setTimeout(() => {
     b.innerHTML = `<span style="font-size:18px">⚠️</span>
@@ -1414,7 +1443,7 @@ function runUpdate(){
       <button id="updRetry">Tentar de novo</button>
       <button id="updManual">Baixar manualmente</button>`;
     $('#updRetry').onclick = runUpdate;
-    $('#updManual').onclick = () => window.open(`https://github.com/${REPO}/releases/latest`, '_blank');
+    $('#updManual').onclick = () => openExternal(`https://github.com/${REPO}/releases/latest`);
   }, 45000);
 }
 function initUpdates(){
@@ -1509,7 +1538,7 @@ function bindUI(){
     const lb = e.target.closest('[data-lb]'), sv = e.target.closest('[data-save]'), op = e.target.closest('[data-open]');
     if (lb) openLightbox(await dbGet(lb.dataset.lb));
     if (sv) saveFile(await dbGet(sv.dataset.save));
-    if (op) { const m = await dbGet(op.dataset.open); window.open(blobURL(m), '_blank'); }
+    if (op) { const m = await dbGet(op.dataset.open); if (isTauri) nativeFile('open_file', m.name, m.blob).catch(e => toast('Erro ao abrir: ' + e)); else window.open(blobURL(m), '_blank'); }
   });
 
   // gavetas
@@ -1562,6 +1591,8 @@ function bindUI(){
       await saveAccount(acct.get().user, v.cur, v.code);
       cleanupPeer(); startNetwork(); toast('Código trocado. Reconectando…');
     });
+  $('#exportBackup').onclick = exportBackup;
+  $('#importBackup').onclick = () => pickBackup(afterRestore);
   $('#homeSettings').onclick = () => $('#openSettings').click();
   $('#backBtn').onclick = () => showView('home');
   $('#contactCard').onclick = () => showView('chat');
@@ -2056,6 +2087,175 @@ async function stopScreen(){
   updateCallButtons();
 }
 
+/* =========================================================
+   BACKUP (.nosbackup)
+   Formato: "NOSBKP1\n" + quadros [u32 tamanho][u8 tipo][dados]
+     tipo 1: cabeçalho JSON (sal/iterações/verificador da conta, sem segredos)
+     tipo 2: registro JSON cifrado (configurações ou mensagem sem o arquivo)
+     tipo 3: pedaço cifrado do arquivo da mensagem anterior
+     tipo 9: fim
+   Cifra: AES-GCM com a chave derivada da senha da conta (a mesma do login).
+   ========================================================= */
+const BK_MAGIC = new TextEncoder().encode('NOSBKP1\n');
+const BK_CHUNK = 4 * 1024 * 1024;
+const BK_SKIP = new Set(['nos.fail', 'nos.ops', 'nos.unread', 'nos.updatingTo', 'nos.skip', 'nos.lastCheck', 'nos.code']);
+function frame(type, payload){
+  const h = new Uint8Array(5); new DataView(h.buffer).setUint32(0, payload.byteLength + 1); h[4] = type;
+  return new Blob([h, payload]);
+}
+async function encFrame(type, key, bytes){
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const ct = new Uint8Array(await crypto.subtle.encrypt({ name:'AES-GCM', iv }, key, bytes));
+  const out = new Uint8Array(12 + ct.length); out.set(iv); out.set(ct, 12);
+  return frame(type, out);
+}
+async function decFrame(key, bytes){
+  return new Uint8Array(await crypto.subtle.decrypt({ name:'AES-GCM', iv: bytes.slice(0, 12) }, key, bytes.slice(12)));
+}
+const bkJSON = o => new TextEncoder().encode(JSON.stringify(o));
+async function buildBackup(progress = () => {}){
+  const a = acct.get(); if (!a || !session.key) throw new Error('Entre na conta primeiro');
+  const all = await dbAll();
+  const parts = [new Blob([BK_MAGIC]), frame(1, bkJSON({ v:1, app: APP_VERSION, created: Date.now(), user: a.user, salt: a.salt, iter: a.iter || PBKDF2_ITER, verifier: a.verifier, count: all.length }))];
+  const ls = {};
+  for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k.startsWith('nos.') && !BK_SKIP.has(k)) ls[k] = localStorage.getItem(k); }
+  parts.push(await encFrame(2, session.key, bkJSON({ type:'ls', data: ls })));
+  let n = 0;
+  for (const m of all) {
+    const { blob, ...meta } = m;
+    if (blob) meta.blobChunks = Math.ceil(blob.size / BK_CHUNK) || 1;
+    parts.push(await encFrame(2, session.key, bkJSON({ type:'msg', rec: meta })));
+    if (blob) {
+      if (!blob.size) parts.push(await encFrame(3, session.key, new Uint8Array(0)));
+      for (let off = 0; off < blob.size; off += BK_CHUNK) parts.push(await encFrame(3, session.key, new Uint8Array(await blob.slice(off, off + BK_CHUNK).arrayBuffer())));
+    }
+    progress(++n, all.length);
+  }
+  parts.push(frame(9, new Uint8Array(0)));
+  return new Blob(parts, { type:'application/octet-stream' });
+}
+const backupName = () => `nos-backup-${new Date().toISOString().slice(0, 10)}.nosbackup`;
+async function exportBackup(){
+  const pr = $('#backupProgress');
+  try {
+    const blob = await buildBackup((i, t) => { pr.textContent = `Preparando… ${i}/${t} mensagens`; });
+    if (isTauri) { const ok = await nativeFile('save_file', backupName(), blob); pr.textContent = ok ? 'Backup salvo ✓' : ''; return ok; }
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = backupName(); document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+    pr.textContent = `Backup salvo em Downloads (${fmtSize(blob.size)}) ✓`;
+    return true;
+  } catch (e) { pr.textContent = 'Erro: ' + e.message; return false; }
+}
+// leitor sequencial sobre um File ou sobre um arquivo lido pelo app nativo
+function bkReader(src){
+  let pos = 0, buf = new Uint8Array(0);
+  const size = src.size;
+  const fetchMore = async need => {
+    const len = Math.max(need, 8 * 1024 * 1024);
+    const chunk = src.file ? new Uint8Array(await src.file.slice(pos, pos + len).arrayBuffer())
+                           : new Uint8Array(await tinvoke('read_chunk', { path: src.path, offset: pos, len }));
+    pos += chunk.length;
+    const nb = new Uint8Array(buf.length + chunk.length); nb.set(buf); nb.set(chunk, buf.length); buf = nb;
+    return chunk.length;
+  };
+  return {
+    size,
+    async read(n){ while (buf.length < n) { if (!(await fetchMore(n - buf.length))) throw new Error('Arquivo de backup incompleto'); } const out = buf.slice(0, n); buf = buf.slice(n); return out; },
+    async frame(){ const h = await this.read(5); const len = new DataView(h.buffer).getUint32(0); return { type: h[4], data: len > 1 ? await this.read(len - 1) : new Uint8Array(0) }; },
+  };
+}
+async function readBackupHeader(src){
+  const r = bkReader(src);
+  const magic = await r.read(BK_MAGIC.length);
+  if (new TextDecoder().decode(magic) !== 'NOSBKP1\n') throw new Error('Este arquivo não é um backup do Nós');
+  const f = await r.frame(); if (f.type !== 1) throw new Error('Backup inválido');
+  return { r, header: JSON.parse(new TextDecoder().decode(f.data)) };
+}
+// restaura: mensagens novas são acrescentadas; a conta só é restaurada se ainda não existir
+async function restoreBackup(src, pass, progress = () => {}){
+  const { r, header } = await readBackupHeader(src);
+  const { verifier, key } = await deriveKeys(pass, unb64(header.salt), header.iter);
+  if (verifier !== header.verifier) throw new Error('Senha incorreta para este backup');
+  const fresh = !acct.get();
+  let n = 0, added = 0, cur = null, parts = [];
+  const flushCur = async () => {
+    if (!cur) return;
+    if (parts.length) cur.blob = new Blob(parts, { type: cur.mime || 'application/octet-stream' });
+    delete cur.blobChunks;
+    if (!(await dbGet(cur.id))) { await dbPut(cur); added++; }
+    cur = null; parts = [];
+  };
+  for (;;) {
+    const f = await r.frame();
+    if (f.type === 9) break;
+    if (f.type === 2) {
+      await flushCur();
+      const o = JSON.parse(new TextDecoder().decode(await decFrame(key, f.data)));
+      if (o.type === 'ls') { if (fresh) for (const [k, v] of Object.entries(o.data)) if (k.startsWith('nos.') && !BK_SKIP.has(k)) localStorage.setItem(k, v); }
+      else if (o.type === 'msg') { cur = o.rec; progress(++n, header.count); }
+    } else if (f.type === 3) parts.push(await decFrame(key, f.data));
+  }
+  await flushCur();
+  return { added, total: header.count, fresh, user: header.user };
+}
+function askRestore(src, onDone){
+  readBackupHeader(src).then(({ header }) => {
+    formModal('Restaurar backup',
+      `Backup de <b>${esc(header.user)}</b>, criado em ${new Date(header.created).toLocaleString('pt')} (${header.count} mensagens). Digite a senha da conta que criou o backup.`,
+      [{ id:'pass', label:'Senha' }], 'Restaurar', async v => {
+        try {
+          const res = await restoreBackup(src, v.pass, (i, t) => { const e = $('#fmErr'); if (e) e.textContent = `Restaurando… ${i}/${t}`; });
+          onDone && onDone(res);
+        } catch (e) { return e.message; }
+      });
+  }).catch(e => toast(e.message));
+}
+function pickBackup(onDone){
+  const inp = $('#backupInput');
+  inp.value = '';
+  inp.onchange = () => { const f = inp.files[0]; if (f) askRestore({ file: f, size: f.size }, onDone); };
+  inp.click();
+}
+// versão antiga aberta com #exportar (pelo app 2.0): exporta e avisa
+async function legacyExport(){
+  openModal(`<h3>Transferindo seu histórico…</h3><p id="lgMsg">Preparando o backup.</p>`);
+  const ok = await (async () => { try {
+    const blob = await buildBackup((i, t) => { const p = $('#lgMsg'); if (p) p.textContent = `Preparando… ${i}/${t} mensagens`; });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'nos-backup-transferencia.nosbackup'; document.body.append(a); a.click(); a.remove();
+    return true;
+  } catch (e) { $('#lgMsg').textContent = 'Erro: ' + e.message; return false; } })();
+  if (ok) {
+    $('#lgMsg').innerHTML = 'Pronto! O backup foi salvo em <b>Downloads</b>. Volte para o novo Nós: ele vai encontrar o arquivo sozinho. Esta janela fecha em alguns segundos.';
+    setTimeout(() => window.close(), 6000);
+  }
+}
+// app 2.0: transferir da versão 1.x (que usava o Edge)
+async function legacyTransfer(){
+  const started = Date.now();
+  try { await tinvoke('open_legacy_export'); }
+  catch (e) { toast('Não foi possível abrir a versão anterior: ' + e); return; }
+  openModal(`<h3>Transferir histórico</h3><p>Abri uma janela da versão anterior. <b>Entre com seu usuário e senha nela</b>: o histórico é exportado sozinho e aparece aqui em seguida.</p><p class="hint" id="lgWait">Aguardando…</p><div class="row2"><button class="btn ghost" id="mCancel">Cancelar</button></div>`);
+  let stop = false;
+  $('#mCancel').onclick = () => { stop = true; closeModal(); };
+  while (!stop) {
+    await new Promise(r => setTimeout(r, 2000));
+    const b = await tinvoke('find_backup').catch(() => null);
+    if (b && b.modified >= started - 5000) {
+      // espera o arquivo parar de crescer
+      await new Promise(r => setTimeout(r, 1500));
+      const b2 = await tinvoke('find_backup').catch(() => null);
+      if (!b2 || b2.size !== b.size) continue;
+      closeModal();
+      askRestore({ path: b.path, size: b.size }, afterRestore);
+      return;
+    }
+  }
+}
+function afterRestore(res){
+  toast(`Backup restaurado: ${res.added} mensagens`);
+  if (res.fresh) setTimeout(() => location.reload(), 600); else { renderAll(); scheduleHome(); }
+}
+
 /* ---------- inicialização e login ---------- */
 let uiBound = false;
 function showAuth(which){
@@ -2078,7 +2278,8 @@ function lockApp(){
 }
 async function enterApp(){
   $('#auth').classList.add('hidden');
-  try { if ('Notification' in window && Notification.permission === 'default') Notification.requestPermission(); } catch {}
+  if (location.hash === '#exportar' && !isTauri) return legacyExport();
+  try { if (!isTauri && 'Notification' in window && Notification.permission === 'default') Notification.requestPermission(); } catch {}
   $('#app').classList.remove('hidden');
   if (!uiBound) { bindUI(); uiBound = true; }
   await renderAll();
@@ -2133,6 +2334,11 @@ function bindAuth(){
       setTimeout(enterApp, 0);
     });
   $('#modal').onclick = e => { if (e.target.id === 'modal') closeModal(); };
+  $('#sRestore').onclick = () => pickBackup(afterRestore);
+  if (isTauri) {
+    tinvoke('legacy_available').then(ok => { if (ok) $('#sLegacy').classList.remove('hidden'); }).catch(() => {});
+    $('#sLegacy').onclick = legacyTransfer;
+  }
 }
 async function boot(){
   applyTheme(cfg.theme);

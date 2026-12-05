@@ -30,14 +30,30 @@ jobs:
           if ($v -ne $noApp) { throw "VERSION ($v) é diferente de APP_VERSION no Nos.html ($noApp)" }
           "version=$v" >> $env:GITHUB_OUTPUT
 
-      - name: Compilar Nos.exe
+      - name: Preparar interface
         shell: pwsh
         run: |
-          New-Item -ItemType Directory build -Force | Out-Null
-          $csc = "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe"
-          & $csc /nologo /target:winexe /optimize+ /codepage:65001 /win32icon:app\Nos.ico `
-                 /r:System.Windows.Forms.dll /out:build\Nos.exe installer\Launcher.cs
+          New-Item -ItemType Directory ui, build -Force | Out-Null
+          Copy-Item app\Nos.html ui\index.html
+          $v = "${{ steps.v.outputs.version }}"
+          $conf = Get-Content src-tauri\tauri.conf.json -Raw | ConvertFrom-Json
+          $conf.version = $v
+          $conf | ConvertTo-Json -Depth 20 | Set-Content src-tauri\tauri.conf.json -Encoding utf8
+          (Get-Content src-tauri\Cargo.toml -Raw) -replace '(?m)^version = ".*"', "version = `"$v`"" | Set-Content src-tauri\Cargo.toml -Encoding utf8
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri -> target
+
+      - name: Compilar Nos.exe (Tauri)
+        shell: pwsh
+        run: |
+          cargo build --release --manifest-path src-tauri\Cargo.toml
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          Copy-Item src-tauri\target\release\nos.exe build\Nos.exe
+          Get-Item build\Nos.exe | Select-Object Name, Length
 
       - name: Instalar WiX Toolset
         shell: pwsh
@@ -86,15 +102,37 @@ jobs:
           if ($cmd -notlike '*atualizar.ps1*') { throw "Protocolo nos-update errado: $cmd" }
           Write-Host "Protocolo: $cmd"
           Write-Host "Iniciar com o Windows: $((Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run').Nos)"
-          # 3. o Nos.exe abre o app no Edge com o perfil próprio
-          Start-Process (Join-Path $d 'Nos.exe'); Start-Sleep -Seconds 10
-          $edge = Get-CimInstance Win32_Process -Filter "Name='msedge.exe'" | Where-Object { $_.CommandLine -like "*Nos\perfil*" -and $_.CommandLine -like '*--app=*' }
-          if (-not $edge) { throw 'O Nos.exe não abriu o app no Edge' }
-          Write-Host "Edge aberto: $(@($edge)[0].CommandLine)"
-          Get-CimInstance Win32_Process -Filter "Name='msedge.exe'" | Where-Object { $_.CommandLine -like '*Nos\perfil*' } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }
-          Start-Sleep -Seconds 2
+          # 3. o Nos.exe (Tauri) abre a janela; abrir de novo não cria outra instância
+          $lnk = Get-ChildItem ([Environment]::GetFolderPath('Programs')) -Filter 'N*s.lnk' | Select-Object -First 1
+          $sh = New-Object -ComObject Shell.Application
+          $aumid = $sh.Namespace($lnk.DirectoryName).ParseName($lnk.Name).ExtendedProperty('System.AppUserModel.ID')
+          Write-Host "AppUserModelID do atalho: $aumid"
+          if ($aumid -ne 'com.dianacostat.nos') { throw 'Atalho sem o AppUserModelID do app' }
+          $exe = Join-Path $d 'Nos.exe'
+          Start-Process $exe; Start-Sleep -Seconds 15
+          $p = Get-Process -Name Nos -ErrorAction SilentlyContinue
+          if (-not $p) { throw 'O Nos.exe não ficou aberto' }
+          Write-Host "Janela: '$(@($p)[0].MainWindowTitle)'"
+          $wv = Get-CimInstance Win32_Process -Filter "Name='msedgewebview2.exe'" | Where-Object { $_.CommandLine -like '*com.dianacostat.nos*' }
+          if (-not $wv) { throw 'O WebView2 do app não iniciou' }
+          Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+          $tela = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+          $bmp = New-Object System.Drawing.Bitmap $tela.Width, $tela.Height
+          [System.Drawing.Graphics]::FromImage($bmp).CopyFromScreen($tela.Location, [System.Drawing.Point]::Empty, $tela.Size)
+          $bmp.Save((Join-Path (Resolve-Path build) 'tela-app.png'))
+          Start-Process $exe; Start-Sleep -Seconds 5
+          $n = @(Get-Process -Name Nos -ErrorAction SilentlyContinue).Count
+          Write-Host "Instâncias após abrir de novo: $n"
+          if ($n -ne 1) { throw "Instância única falhou ($n processos)" }
+          Get-Process -Name Nos | Stop-Process -Force; Start-Sleep -Seconds 3
+          # iniciar escondido (como no login do Windows): processo aberto, janela invisível
+          Start-Process $exe -ArgumentList '--minimizado'; Start-Sleep -Seconds 10
+          $p = Get-Process -Name Nos -ErrorAction SilentlyContinue
+          if (-not $p) { throw 'O Nos.exe --minimizado não ficou aberto' }
+          Write-Host "Minimizado: título visível = '$(@($p)[0].MainWindowTitle)'"
+          Get-Process -Name Nos | Stop-Process -Force; Start-Sleep -Seconds 3
           # 4. instalar por cima (como numa atualização) mantém o perfil
-          New-Item -ItemType File -Force (Join-Path $d 'perfil\marcador.txt') | Out-Null
+          New-Item -ItemType File -Force (Join-Path $d 'perfil\marcador.txt') | Out-Null  # histórico da versão 1.x
           Msi @('/i', "`"$msi`"")
           if (-not (Test-Path (Join-Path $d 'perfil\marcador.txt'))) { throw 'A reinstalação apagou o perfil (histórico)' }
           # 5. desinstalar remove o app e mantém o histórico
