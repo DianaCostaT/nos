@@ -629,16 +629,16 @@ const dbAll = () => new Promise(res=>{ const r=tx().index('ts').getAll(); r.onsu
 const dbClear = () => new Promise(res=>{ const r=tx('readwrite').clear(); r.onsuccess=()=>res(); });
 
 /* ---------- Tauri (app 2.0): quando existe, usa recursos nativos ---------- */
-const isTauri = !!(window.__TAURI__ && window.__TAURI__.core);
+const noApp = !!(window.__TAURI__ && window.__TAURI__.core);
 const tinvoke = (cmd, args, opts) => window.__TAURI__.core.invoke(cmd, args, opts);
 function openExternal(url){
-  if (isTauri) tinvoke('open_url', { url }).catch(e => toast('Não foi possível abrir: ' + e));
+  if (noApp) tinvoke('open_url', { url }).catch(e => toast('Não foi possível abrir: ' + e));
   else window.open(url, '_blank', 'noopener');
 }
 // links externos abrem no navegador padrão
 document.addEventListener('click', e => {
   const a = e.target.closest && e.target.closest('a[href^="http"]');
-  if (a && isTauri) { e.preventDefault(); openExternal(a.href); }
+  if (a && noApp) { e.preventDefault(); openExternal(a.href); }
 }, true);
 async function nativeFile(cmd, name, blob){
   const bytes = new Uint8Array(await blob.arrayBuffer());
@@ -742,7 +742,7 @@ function updateBadge(){
   const n = unreadCount.get(), b = $('#cBadge');
   b.textContent = n > 99 ? '99+' : n; b.classList.toggle('hidden', !n);
   document.title = n ? `(${n}) Nós` : 'Nós';
-  if (isTauri) tinvoke('set_unread', { count: n }).catch(() => {});
+  if (noApp) tinvoke('set_unread', { count: n }).catch(() => {});
 }
 function bumpUnread(){ if (!(view === 'chat' && document.hasFocus())) unreadCount.set(unreadCount.get() + 1); scheduleHome(); }
 const dbLast = () => new Promise(res => { const r = tx().index('ts').openCursor(null, 'prev'); r.onsuccess = () => res(r.result ? r.result.value : null); r.onerror = () => res(null); });
@@ -1152,7 +1152,7 @@ function beep(){
 function notify(title, body){
   beep();
   if (document.hasFocus()) return;
-  if (isTauri) { tinvoke('notify', { title: String(title), body: String(body).slice(0, 160) }).catch(() => {}); return; }
+  if (noApp) { tinvoke('notify', { title: String(title), body: String(body).slice(0, 160) }).catch(() => {}); return; }
   if ('Notification' in window && Notification.permission === 'granted') {
     const n = new Notification(title, { body: String(body).slice(0, 120), silent: true });
     n.onclick = () => { window.focus(); if (session.code) showView('chat'); n.close(); };
@@ -1205,7 +1205,7 @@ function jumpTo(id){
 
 /* ---------- arquivos ---------- */
 function saveFile(m){
-  if (isTauri) { nativeFile('save_file', m.name, m.blob).then(ok => ok && toast('Arquivo salvo ✓')).catch(e => toast('Erro ao salvar: ' + e)); return; }
+  if (noApp) { nativeFile('save_file', m.name, m.blob).then(ok => ok && toast('Arquivo salvo ✓')).catch(e => toast('Erro ao salvar: ' + e)); return; }
   const a = document.createElement('a'); a.href = blobURL(m); a.download = m.name || 'arquivo'; document.body.append(a); a.click(); a.remove();
 }
 let lbMsg = null;
@@ -1443,7 +1443,7 @@ function runUpdate(){
   b.innerHTML = `<span class="spin"></span><div class="txt"><b>Atualizando para ${esc(upd.ver)}…</b><small>O Nós vai fechar e abrir de novo sozinho.</small></div>`;
   b.classList.remove('hidden');
   // dispara o atualizador instalado no Windows (atualizar.ps1, registrado pelo instalador)
-  if (isTauri) tinvoke('run_update').catch(e => toast('Erro ao iniciar o atualizador: ' + e));
+  if (noApp) tinvoke('run_update').catch(e => toast('Erro ao iniciar o atualizador: ' + e));
   else location.href = 'nos-update:' + upd.ver;
   clearTimeout(updTimer);
   updTimer = setTimeout(() => {
@@ -1547,7 +1547,7 @@ function bindUI(){
     const lb = e.target.closest('[data-lb]'), sv = e.target.closest('[data-save]'), op = e.target.closest('[data-open]');
     if (lb) openLightbox(await dbGet(lb.dataset.lb));
     if (sv) saveFile(await dbGet(sv.dataset.save));
-    if (op) { const m = await dbGet(op.dataset.open); if (isTauri) nativeFile('open_file', m.name, m.blob).catch(e => toast('Erro ao abrir: ' + e)); else window.open(blobURL(m), '_blank'); }
+    if (op) { const m = await dbGet(op.dataset.open); if (noApp) nativeFile('open_file', m.name, m.blob).catch(e => toast('Erro ao abrir: ' + e)); else window.open(blobURL(m), '_blank'); }
   });
 
   // gavetas
@@ -2148,7 +2148,7 @@ async function exportBackup(){
   const pr = $('#backupProgress');
   try {
     const blob = await buildBackup((i, t) => { pr.textContent = `Preparando… ${i}/${t} mensagens`; });
-    if (isTauri) { const ok = await nativeFile('save_file', backupName(), blob); pr.textContent = ok ? 'Backup salvo ✓' : ''; return ok; }
+    if (noApp) { const ok = await nativeFile('save_file', backupName(), blob); pr.textContent = ok ? 'Backup salvo ✓' : ''; return ok; }
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = backupName(); document.body.append(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 60000);
     pr.textContent = `Backup salvo em Downloads (${fmtSize(blob.size)}) ✓`;
@@ -2287,8 +2287,8 @@ function lockApp(){
 }
 async function enterApp(){
   $('#auth').classList.add('hidden');
-  if (location.hash === '#exportar' && !isTauri) return legacyExport();
-  try { if (!isTauri && 'Notification' in window && Notification.permission === 'default') Notification.requestPermission(); } catch {}
+  if (location.hash === '#exportar' && !noApp) return legacyExport();
+  try { if (!noApp && 'Notification' in window && Notification.permission === 'default') Notification.requestPermission(); } catch {}
   $('#app').classList.remove('hidden');
   if (!uiBound) { bindUI(); uiBound = true; }
   await renderAll();
@@ -2344,13 +2344,13 @@ function bindAuth(){
     });
   $('#modal').onclick = e => { if (e.target.id === 'modal') closeModal(); };
   $('#sRestore').onclick = () => pickBackup(afterRestore);
-  if (isTauri) {
+  if (noApp) {
     tinvoke('legacy_available').then(ok => { if (ok) $('#sLegacy').classList.remove('hidden'); }).catch(() => {});
     $('#sLegacy').onclick = legacyTransfer;
   }
 }
 async function boot(){
-  window.__nosLog && window.__nosLog('boot: início (tauri=' + isTauri + ', peer=' + !!window.Peer + ')');
+  window.__nosLog && window.__nosLog('boot: início (tauri=' + noApp + ', peer=' + !!window.Peer + ')');
   applyTheme(cfg.theme);
   await openDB();
   try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch {}
