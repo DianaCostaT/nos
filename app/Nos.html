@@ -14,7 +14,11 @@
   --border: rgba(255,255,255,.32);
   --text: #fff;
   --muted: rgba(255,255,255,.72);
-  --mine: linear-gradient(135deg,rgba(255,126,179,.85),rgba(150,100,255,.85));
+  --bg:#1b1036; --g1:#3a1c71; --g2:#1e3c72;
+  --b1:#ff6fa5; --b2:#7b61ff; --b3:#2ec5ff;
+  --a1:#ff7eb3; --a2:#7b61ff; --panel:rgba(60,35,115,.97);
+  --accent: linear-gradient(135deg,var(--a1),var(--a2));
+  --mine: linear-gradient(135deg,color-mix(in srgb,var(--a1) 85%,transparent),color-mix(in srgb,var(--a2) 85%,transparent));
   --radius: 22px;
 }
 *{box-sizing:border-box;margin:0;padding:0}
@@ -22,16 +26,16 @@ html,body{height:100%}
 body{
   font-family:"Segoe UI Variable","Segoe UI",system-ui,-apple-system,sans-serif;
   color:var(--text);overflow:hidden;
-  background:#1b1036;
+  background:var(--bg);
 }
 /* fundo animado */
 .bg{position:fixed;inset:0;z-index:-1;overflow:hidden;
-  background:radial-gradient(1200px 800px at 10% 10%,#3a1c71 0%,transparent 60%),
-             radial-gradient(1000px 700px at 90% 90%,#1e3c72 0%,transparent 60%),#1b1036}
-.blob{position:absolute;border-radius:50%;filter:blur(70px);opacity:.75;animation:float 22s ease-in-out infinite}
-.b1{width:480px;height:480px;background:#ff6fa5;top:-120px;left:-80px}
-.b2{width:420px;height:420px;background:#7b61ff;bottom:-140px;right:-60px;animation-delay:-7s}
-.b3{width:320px;height:320px;background:#2ec5ff;top:40%;left:55%;animation-delay:-13s;opacity:.5}
+  background:radial-gradient(1200px 800px at 10% 10%,var(--g1) 0%,transparent 60%),
+             radial-gradient(1000px 700px at 90% 90%,var(--g2) 0%,transparent 60%),var(--bg);transition:background .6s}
+.blob{position:absolute;border-radius:50%;filter:blur(70px);opacity:.75;animation:float 22s ease-in-out infinite;transition:background .6s}
+.b1{width:480px;height:480px;background:var(--b1);top:-120px;left:-80px}
+.b2{width:420px;height:420px;background:var(--b2);bottom:-140px;right:-60px;animation-delay:-7s}
+.b3{width:320px;height:320px;background:var(--b3);top:40%;left:55%;animation-delay:-13s;opacity:.5}
 @keyframes float{0%,100%{transform:translate(0,0) scale(1)}33%{transform:translate(60px,40px) scale(1.08)}66%{transform:translate(-40px,30px) scale(.95)}}
 
 .glass{background:var(--glass);border:1px solid var(--border);
@@ -45,7 +49,7 @@ input,textarea{font:inherit;color:var(--text)}
 #setup{position:fixed;inset:0;display:grid;place-items:center;padding:20px}
 .card{width:min(420px,100%);border-radius:28px;padding:34px 30px}
 .logo{width:64px;height:64px;border-radius:18px;margin:0 auto 14px;display:grid;place-items:center;
-  background:linear-gradient(135deg,#ff7eb3,#7b61ff);box-shadow:0 8px 30px rgba(255,126,179,.45)}
+  background:var(--accent);box-shadow:0 8px 30px color-mix(in srgb,var(--a1) 45%,transparent)}
 .card h1{text-align:center;font-size:30px;font-weight:700;letter-spacing:.5px}
 .card p.sub{text-align:center;color:var(--muted);margin:6px 0 24px;font-size:14px}
 label{display:block;font-size:13px;color:var(--muted);margin:14px 0 6px}
@@ -55,7 +59,7 @@ label{display:block;font-size:13px;color:var(--muted);margin:14px 0 6px}
 .field::placeholder{color:rgba(255,255,255,.45)}
 .hint{font-size:12px;color:var(--muted);margin-top:8px;line-height:1.45}
 .btn{width:100%;margin-top:24px;padding:14px;border-radius:14px;font-weight:600;font-size:15px;
-  background:linear-gradient(135deg,#ff7eb3,#7b61ff);box-shadow:0 8px 24px rgba(123,97,255,.4);transition:.2s}
+  background:var(--accent);box-shadow:0 8px 24px color-mix(in srgb,var(--a2) 40%,transparent);transition:.2s}
 .btn:hover{transform:translateY(-1px);filter:brightness(1.08)}
 .btn.ghost{background:rgba(255,255,255,.14);box-shadow:none;border:1px solid var(--border)}
 
@@ -63,7 +67,7 @@ label{display:block;font-size:13px;color:var(--muted);margin:14px 0 6px}
 #app{position:fixed;inset:14px;display:flex;flex-direction:column;border-radius:var(--radius);overflow:hidden}
 header{display:flex;align-items:center;gap:12px;padding:14px 18px;border-bottom:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06)}
 .avatar{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:18px;
-  background:linear-gradient(135deg,#ff7eb3,#7b61ff);position:relative;flex:none}
+  background:var(--accent);position:relative;flex:none}
 .avatar .dot{position:absolute;right:-1px;bottom:-1px;width:13px;height:13px;border-radius:50%;border:2px solid rgba(40,25,80,.9);background:#999}
 .dot.on{background:#3ee07a;box-shadow:0 0 10px #3ee07a}
 .dot.wait{background:#ffc94a}
@@ -82,7 +86,7 @@ header{display:flex;align-items:center;gap:12px;padding:14px 18px;border-bottom:
   animation:pop .25s ease;line-height:1.4;font-size:14.5px}
 @keyframes pop{from{opacity:0;transform:translateY(6px) scale(.98)}to{opacity:1;transform:none}}
 .msg.theirs{align-self:flex-start;background:var(--glass-strong);border:1px solid rgba(255,255,255,.25);border-bottom-left-radius:6px}
-.msg.mine{align-self:flex-end;background:var(--mine);border-bottom-right-radius:6px;box-shadow:0 4px 18px rgba(150,100,255,.3)}
+.msg.mine{align-self:flex-end;background:var(--mine);border-bottom-right-radius:6px;box-shadow:0 4px 18px color-mix(in srgb,var(--a2) 30%,transparent)}
 .msg .meta{font-size:11px;color:rgba(255,255,255,.75);text-align:right;margin-top:3px;display:flex;gap:4px;justify-content:flex-end;align-items:center}
 .msg a{color:#fff;text-decoration:underline;text-underline-offset:2px}
 .msg .text{white-space:pre-wrap}
@@ -114,7 +118,7 @@ footer{padding:12px 14px 14px;border-top:1px solid rgba(255,255,255,.16);backgro
 #input{flex:1;resize:none;border:none;background:none;outline:none;padding:9px 0;max-height:140px;line-height:1.4;font-size:14.5px}
 #input::placeholder{color:rgba(255,255,255,.5)}
 .send{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;flex:none;
-  background:linear-gradient(135deg,#ff7eb3,#7b61ff);box-shadow:0 6px 20px rgba(255,126,179,.4);transition:.15s}
+  background:var(--accent);box-shadow:0 6px 20px color-mix(in srgb,var(--a1) 40%,transparent);transition:.15s}
 .send:hover{transform:scale(1.06)}
 .send svg{width:20px;height:20px}
 #pending{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
@@ -130,7 +134,7 @@ footer{padding:12px 14px 14px;border-top:1px solid rgba(255,255,255,.16);backgro
 
 /* gaveta */
 .drawer{position:absolute;top:0;right:0;bottom:0;width:min(400px,92%);z-index:15;display:flex;flex-direction:column;
-  background:linear-gradient(160deg,rgba(70,40,130,.96),rgba(35,30,95,.97));border-left:1px solid var(--border);
+  background:var(--panel);border-left:1px solid var(--border);
   transform:translateX(105%);transition:transform .3s cubic-bezier(.2,.8,.2,1)}
 .drawer.open{transform:none}
 .drawer-head{display:flex;align-items:center;justify-content:space-between;padding:16px 18px}
@@ -157,6 +161,50 @@ footer{padding:12px 14px 14px;border-top:1px solid rgba(255,255,255,.16);backgro
 #lightbox img{max-width:92vw;max-height:84vh;border-radius:14px;box-shadow:0 20px 60px rgba(0,0,0,.5)}
 #lightbox .lbbar{position:fixed;top:18px;right:18px;display:flex;gap:8px}
 
+/* emojis grandes */
+.msg.jumbo{background:none!important;border:none!important;box-shadow:none!important;padding:0 4px}
+.msg.jumbo .text{font-size:48px;line-height:1.15}
+.msg.gifmsg{padding:5px 5px 4px}
+.msg.gifmsg .media{max-height:260px;cursor:default}
+.giphy-tag{font-size:10px;opacity:.6;margin:2px 4px 0}
+/* botões dentro da caixa de texto */
+.inbtn{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;font-size:19px;flex:none;opacity:.85;transition:.15s;margin-bottom:2px}
+.inbtn:hover,.inbtn.on{opacity:1;background:rgba(255,255,255,.16)}
+.inbtn.gif{font-size:11px;font-weight:800;letter-spacing:.5px;border:1.5px solid rgba(255,255,255,.7);width:34px;height:24px;border-radius:7px;margin:0 4px 8px}
+/* popovers */
+footer{position:relative}
+.pop{position:absolute;right:14px;bottom:calc(100% + 8px);width:min(380px,calc(100% - 28px));height:380px;border-radius:20px;z-index:12;
+  display:flex;flex-direction:column;overflow:hidden;background:var(--panel);border:1px solid var(--border);box-shadow:0 18px 50px rgba(0,0,0,.4);
+  animation:popin .18s ease}
+@keyframes popin{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:none}}
+.pop-tabs{display:flex;gap:2px;padding:8px 8px 4px;overflow-x:auto;flex:none}
+.pop-tabs::-webkit-scrollbar{display:none}
+.pop-tabs button{font-size:18px;padding:6px 8px;border-radius:10px;opacity:.6;flex:none}
+.pop-tabs button.on,.pop-tabs button:hover{opacity:1;background:rgba(255,255,255,.14)}
+.pop-title{font-size:12px;color:var(--muted);padding:6px 12px 4px;flex:none}
+.pop-body{flex:1;overflow-y:auto;padding:4px 8px 10px}
+.pop-body::-webkit-scrollbar{width:7px}.pop-body::-webkit-scrollbar-thumb{background:rgba(255,255,255,.25);border-radius:7px}
+.emoji-grid{display:grid;grid-template-columns:repeat(8,1fr);gap:2px}
+.emoji-grid button{font-size:24px;aspect-ratio:1;border-radius:10px;transition:transform .1s}
+.emoji-grid button:hover{background:rgba(255,255,255,.16);transform:scale(1.15)}
+.gif-search{display:flex;gap:6px;padding:10px 10px 4px;flex:none}
+.gif-search input{flex:1;padding:9px 12px;border-radius:12px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);outline:none}
+.gif-kind{display:flex;gap:4px;padding:4px 10px 6px;flex:none}
+.gif-kind button{font-size:12.5px;padding:5px 12px;border-radius:9px;background:rgba(255,255,255,.08)}
+.gif-kind button.on{background:rgba(255,255,255,.26)}
+.gif-grid{columns:2;column-gap:6px}
+.gif-grid img{width:100%;display:block;border-radius:10px;margin-bottom:6px;cursor:pointer;background:rgba(255,255,255,.08);break-inside:avoid;transition:transform .12s}
+.gif-grid img:hover{transform:scale(1.03)}
+.gif-setup{padding:14px;font-size:13px;line-height:1.5;color:var(--muted)}
+.gif-setup b{color:#fff}
+.gif-setup a{color:#fff}
+.gif-setup .field{margin-top:10px}
+.gif-setup .btn{margin-top:10px;padding:10px}
+/* temas */
+.themes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.theme{border-radius:14px;padding:8px;font-size:12px;text-align:center;border:2px solid transparent;background:rgba(255,255,255,.08)}
+.theme.on{border-color:#fff}
+.theme i{display:block;height:44px;border-radius:10px;margin-bottom:6px}
 #toast{position:fixed;left:50%;bottom:110px;transform:translateX(-50%);padding:10px 18px;border-radius:14px;font-size:13.5px;z-index:60;transition:.3s;opacity:0;pointer-events:none}
 #toast.show{opacity:1}
 </style>
@@ -201,12 +249,27 @@ footer{padding:12px 14px 14px;border-top:1px solid rgba(255,255,255,.16);backgro
       <button class="iconbtn" id="attach" title="Enviar fotos, vídeos ou arquivos" style="width:46px;height:46px;border-radius:50%">
         <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
       </button>
-      <div class="inputwrap"><textarea id="input" rows="1" placeholder="Escreva, cole um link ou uma imagem (Ctrl+V)…"></textarea></div>
+      <div class="inputwrap"><textarea id="input" rows="1" placeholder="Escreva, cole um link ou uma imagem (Ctrl+V)…"></textarea>
+        <button class="inbtn gif" id="gifBtn" title="GIFs e figurinhas">GIF</button>
+        <button class="inbtn" id="emojiBtn" title="Emojis">😊</button>
+      </div>
       <button class="send" id="send" title="Enviar (Enter)">
         <svg viewBox="0 0 24 24" fill="#fff"><path d="M3.4 20.4l17.45-7.48a1 1 0 0 0 0-1.84L3.4 3.6a.99.99 0 0 0-1.39.91L2 9.12c0 .5.37.93.87.99L17 12 2.87 13.88c-.5.07-.87.5-.87 1l.01 4.61c0 .71.73 1.2 1.39.91z"/></svg>
       </button>
     </div>
     <input type="file" id="fileInput" multiple hidden>
+
+    <div class="pop hidden" id="emojiPop">
+      <div class="pop-tabs" id="emojiTabs"></div>
+      <div class="pop-title" id="emojiTitle"></div>
+      <div class="pop-body"><div class="emoji-grid" id="emojiGrid"></div></div>
+    </div>
+
+    <div class="pop hidden" id="gifPop">
+      <div class="gif-search"><input id="gifQuery" placeholder="Buscar no GIPHY… (ex.: beijo, saudade, rindo)"></div>
+      <div class="gif-kind"><button class="on" data-gk="gifs">GIFs</button><button data-gk="stickers">Figurinhas</button></div>
+      <div class="pop-body" id="gifBody"></div>
+    </div>
   </footer>
 
   <div id="drop" class="hidden"><div>📥<br>Solte aqui para enviar</div></div>
@@ -229,6 +292,10 @@ footer{padding:12px 14px 14px;border-top:1px solid rgba(255,255,255,.16);backgro
       <label>Seu nome</label>
       <input id="cfgName" class="field" maxlength="30">
       <button class="btn ghost" id="saveName">Salvar nome</button>
+      <label>Tema</label>
+      <div class="themes" id="themes"></div>
+      <label>GIFs (GIPHY)</label>
+      <button class="btn ghost" id="gifKeyBtn">🔑 Configurar chave do GIPHY</button>
       <label>Notificações</label>
       <button class="btn ghost" id="toggleSound">🔔 Som: ligado</button>
       <label>Conexão</label>
@@ -299,6 +366,9 @@ const cfg = {
   get name(){ return localStorage.getItem('nos.name')||''; }, set name(v){ localStorage.setItem('nos.name',v); },
   get code(){ return localStorage.getItem('nos.code')||''; }, set code(v){ localStorage.setItem('nos.code',v); },
   get partner(){ return localStorage.getItem('nos.partner')||''; }, set partner(v){ localStorage.setItem('nos.partner',v); },
+  get theme(){ return localStorage.getItem('nos.theme')||'aurora'; }, set theme(v){ localStorage.setItem('nos.theme',v); },
+  get giphy(){ return localStorage.getItem('nos.giphy')||''; }, set giphy(v){ localStorage.setItem('nos.giphy',v); },
+  get recent(){ try { return JSON.parse(localStorage.getItem('nos.recent'))||[]; } catch { return []; } }, set recent(v){ localStorage.setItem('nos.recent', JSON.stringify(v)); },
   get sound(){ return localStorage.getItem('nos.sound')!=='off'; }, set sound(v){ localStorage.setItem('nos.sound', v?'on':'off'); },
 };
 
@@ -394,7 +464,7 @@ function onConnLost(c){
   else setStatus('wait', 'Aguardando ' + (cfg.partner||'seu amor') + ' ficar online…');
 }
 
-function sendHello(c){ if (c._hello) return; c._hello = true; c.send(JSON.stringify({ t:'hello', auth: authToken, name: cfg.name, v: PROTO })); }
+function sendHello(c){ if (c._hello) return; c._hello = true; c.send(JSON.stringify({ t:'hello', auth: authToken, name: cfg.name, v: PROTO, giphy: cfg.giphy })); }
 function sendJSON(o){ if (conn && conn.open) conn.send(JSON.stringify(o)); }
 
 async function onData(d, c){
@@ -407,6 +477,7 @@ async function onData(d, c){
       sendHello(c);
       ready = true; clearTimeout(openTimer);
       if (m.name && m.name !== cfg.partner) { cfg.partner = m.name; renderAll(); }
+      if (m.giphy && !cfg.giphy) cfg.giphy = m.giphy;
       updatePartnerHeader();
       setStatus('on', 'Online agora');
       flushQueue();
@@ -416,8 +487,10 @@ async function onData(d, c){
     switch (m.t) {
       case 'msg': {
         if (!(await dbGet(m.id))) {
-          const rec = { id:m.id, from:'them', kind:'text', text:m.text, ts:m.ts, status:'got' };
-          await dbPut(rec); addMessage(rec); notify(cfg.partner||'Nova mensagem', m.text);
+          const rec = m.kind === 'gif'
+            ? { id:m.id, from:'them', kind:'gif', url:m.url, w:m.w, h:m.h, ts:m.ts, status:'got' }
+            : { id:m.id, from:'them', kind:'text', text:m.text, ts:m.ts, status:'got' };
+          await dbPut(rec); addMessage(rec); notify(cfg.partner||'Nova mensagem', kindLabel(rec));
         }
         sendJSON({ t:'ack', id:m.id }); break;
       }
@@ -444,6 +517,7 @@ async function onData(d, c){
       }
       case 'typing': showTyping(); break;
       case 'name': if (m.name) { cfg.partner = m.name; updatePartnerHeader(); } break;
+      case 'giphy': if (m.key && !cfg.giphy) { cfg.giphy = m.key; if (!$('#gifPop').classList.contains('hidden')) loadGifs(); } break;
     }
   } else if (d instanceof ArrayBuffer) {
     if (!ready) return;
@@ -469,6 +543,7 @@ async function flushQueue(){
         if (m.from !== 'me' || m.status !== 'pending' || inFlight.has(m.id)) continue;
         inFlight.add(m.id);
         if (m.kind === 'text') sendJSON({ t:'msg', id:m.id, text:m.text, ts:m.ts });
+        else if (m.kind === 'gif') sendJSON({ t:'msg', kind:'gif', id:m.id, url:m.url, w:m.w, h:m.h, ts:m.ts });
         else await sendFile(m);
       }
     } while (again && ready);
@@ -506,6 +581,7 @@ async function sendFile(m){
 /* ---------- ações do usuário ---------- */
 let pendingFiles = [];
 async function sendCurrent(){
+  closePops();
   const text = $('#input').value.trim();
   const files = pendingFiles; pendingFiles = []; renderPending();
   $('#input').value = ''; autoGrow();
@@ -550,6 +626,7 @@ let lastDay = '';
 
 function kindLabel(m){
   if (m.kind === 'text') return m.text;
+  if (m.kind === 'gif') return '🎞️ GIF';
   if ((m.mime||'').startsWith('image/')) return '📷 Foto' + (m.caption ? ': ' + m.caption : '');
   if ((m.mime||'').startsWith('video/')) return '🎬 Vídeo' + (m.caption ? ': ' + m.caption : '');
   return '📄 ' + m.name;
@@ -572,7 +649,12 @@ function buildMessage(m){
   el.dataset.id = m.id;
   let body = '';
   if (m.kind === 'text') {
+    if (isJumbo(m.text)) el.classList.add('jumbo');
     body = `<div class="text">${linkify(m.text)}</div>${linkCards(m.text)}`;
+  } else if (m.kind === 'gif') {
+    el.classList.add('gifmsg');
+    const ratio = m.w && m.h ? `aspect-ratio:${m.w}/${m.h};width:${Math.min(260, m.w)}px` : '';
+    body = `<img class="media" src="${esc(m.url)}" alt="GIF" style="${ratio}" loading="lazy">`;
   } else {
     const mime = m.mime || '';
     if (mime.startsWith('image/')) body = `<img class="media" src="${blobURL(m)}" alt="${esc(m.name)}" data-lb="${m.id}">`;
@@ -584,6 +666,13 @@ function buildMessage(m){
   }
   el.innerHTML = body + `<div class="meta">${fmtTime(m.ts)} ${ticks(m)}</div>`;
   return el;
+}
+
+const seg = 'Segmenter' in Intl ? new Intl.Segmenter('pt', {granularity:'grapheme'}) : null;
+function isJumbo(t){
+  const s = t.replace(/\s/g, '');
+  if (!s || !/^[\p{Extended_Pictographic}\p{Emoji_Component}\u200d\ufe0f\u20e3]+$/u.test(s) || /^[0-9#*]+$/.test(s)) return false;
+  return seg ? [...seg.segment(s)].length <= 3 : s.length <= 6;
 }
 
 function addMessage(m, scroll = true){
@@ -715,6 +804,148 @@ function closeLightbox(){ $('#lightbox').classList.add('hidden'); lbMsg = null; 
 function closeDrawers(){ document.querySelectorAll('.drawer').forEach(d => d.classList.remove('open')); }
 
 /* =========================================================
+   TEMAS
+   ========================================================= */
+const THEMES = {
+  aurora:     { nome:'Aurora',      bg:'#1b1036', g1:'#3a1c71', g2:'#1e3c72', b1:'#ff6fa5', b2:'#7b61ff', b3:'#2ec5ff', a1:'#ff7eb3', a2:'#7b61ff', panel:'rgba(60,35,115,.97)' },
+  oceano:     { nome:'Oceano',      bg:'#06182a', g1:'#0b3d5c', g2:'#0a2a4a', b1:'#00c2d1', b2:'#2f6bff', b3:'#49f2c2', a1:'#22d3ee', a2:'#3b82f6', panel:'rgba(10,45,78,.97)' },
+  pordosol:   { nome:'Pôr do sol',  bg:'#2a0f1a', g1:'#6b1d2e', g2:'#4a1a3a', b1:'#ff7a59', b2:'#ff3d7f', b3:'#ffc75f', a1:'#ff9a5a', a2:'#ff3d7f', panel:'rgba(92,26,46,.97)' },
+  floresta:   { nome:'Floresta',    bg:'#0b1f17', g1:'#14532d', g2:'#0f3b3a', b1:'#34d399', b2:'#059669', b3:'#a3e635', a1:'#4ade80', a2:'#0d9488', panel:'rgba(14,60,46,.97)' },
+  cereja:     { nome:'Cereja',      bg:'#2b0a1e', g1:'#5b0f3a', g2:'#3b0a2a', b1:'#ff4d8d', b2:'#ff8fab', b3:'#ffb3c6', a1:'#ff5c9a', a2:'#ff2e63', panel:'rgba(84,16,52,.97)' },
+  meianoite:  { nome:'Meia-noite',  bg:'#0a0a14', g1:'#1f1f3a', g2:'#111827', b1:'#6366f1', b2:'#a855f7', b3:'#0ea5e9', a1:'#818cf8', a2:'#c084fc', panel:'rgba(26,26,52,.97)' },
+};
+function applyTheme(key){
+  const t = THEMES[key] || THEMES.aurora;
+  for (const k of ['bg','g1','g2','b1','b2','b3','a1','a2','panel']) document.documentElement.style.setProperty('--' + k, t[k]);
+  document.querySelectorAll('.theme').forEach(b => b.classList.toggle('on', b.dataset.theme === key));
+}
+function renderThemes(){
+  const box = $('#themes'); box.innerHTML = '';
+  for (const [k, t] of Object.entries(THEMES)) {
+    const b = document.createElement('button'); b.className = 'theme'; b.dataset.theme = k;
+    b.innerHTML = `<i style="background:radial-gradient(circle at 25% 30%,${t.b1},transparent 60%),radial-gradient(circle at 80% 75%,${t.b2},transparent 60%),${t.bg}"></i>${t.nome}`;
+    b.onclick = () => { cfg.theme = k; applyTheme(k); };
+    box.append(b);
+  }
+  applyTheme(cfg.theme);
+}
+
+/* =========================================================
+   EMOJIS
+   ========================================================= */
+const EMOJIS = {
+  '🕘': ['Recentes', ''],
+  '😀': ['Carinhas', '😀 😃 😄 😁 😆 😅 🤣 😂 🙂 🙃 😉 😊 😇 🥰 😍 🤩 😘 😗 ☺️ 😚 😙 🥲 😋 😛 😜 🤪 😝 🤑 🤗 🤭 🫢 🫣 🤫 🤔 🫡 🤐 🤨 😐 😑 😶 🫥 😏 😒 🙄 😬 😮‍💨 🤥 😌 😔 😪 🤤 😴 😷 🤒 🤕 🤢 🤮 🤧 🥵 🥶 🥴 😵 😵‍💫 🤯 🤠 🥳 🥸 😎 🤓 🧐 😕 🫤 😟 🙁 ☹️ 😮 😯 😲 😳 🥺 🥹 😦 😧 😨 😰 😥 😢 😭 😱 😖 😣 😞 😓 😩 😫 🥱 😤 😡 😠 🤬 😈 👿 💀 💩 🤡 👻 👽 🤖 😺 😸 😹 😻 😼 😽 🙀 😿 😾'],
+  '❤️': ['Amor', '❤️ 🧡 💛 💚 💙 💜 🖤 🤍 🤎 🩷 🩵 🩶 ❤️‍🔥 ❤️‍🩹 💔 ❣️ 💕 💞 💓 💗 💖 💘 💝 💟 💌 💋 😘 😍 🥰 😻 💑 👩‍❤️‍👨 👨‍❤️‍👨 👩‍❤️‍👩 💏 👩‍❤️‍💋‍👨 🌹 🥀 🌷 💐 🌸 🍫 🧸 💍 💎 🔐 🫶 💒 🏩 🌙 ⭐ ✨ 🌟 🎀 🎁'],
+  '👋': ['Gestos', '👋 🤚 🖐️ ✋ 🖖 🫱 🫲 👌 🤌 🤏 ✌️ 🤞 🫰 🤟 🤘 🤙 👈 👉 👆 👇 ☝️ 🫵 👍 👎 ✊ 👊 🤛 🤜 👏 🙌 🫶 👐 🤲 🤝 🙏 ✍️ 💅 🤳 💪 🦵 🦶 👂 👃 🧠 👀 👁️ 👅 👄 🙋 🙆 🙅 🤷 🤦 🙇 💁 🙎 🧏'],
+  '🐶': ['Animais e natureza', '🐶 🐱 🐭 🐹 🐰 🦊 🐻 🐼 🐻‍❄️ 🐨 🐯 🦁 🐮 🐷 🐸 🐵 🙈 🙉 🙊 🐔 🐧 🐦 🐤 🦆 🦅 🦉 🦇 🐺 🐴 🦄 🐝 🦋 🐌 🐞 🐢 🐍 🦖 🐙 🦑 🦀 🐠 🐬 🐳 🦈 🦭 🐊 🦒 🐘 🦔 🐾 🌵 🎄 🌲 🌴 🌱 🌿 🍀 🍁 🍂 🍄 🌺 🌻 🌼 🌞 🌝 🌚 🌈 ☀️ ⛅ 🌧️ ⛈️ ❄️ ☃️ 🔥 💧 🌊'],
+  '🍕': ['Comida', '🍏 🍎 🍐 🍊 🍋 🍌 🍉 🍇 🍓 🫐 🍒 🍑 🥭 🍍 🥥 🥝 🍅 🥑 🌽 🥕 🥐 🍞 🧀 🥚 🍳 🥞 🧇 🥓 🍔 🍟 🍕 🌭 🥪 🌮 🌯 🥗 🍝 🍜 🍲 🍣 🍱 🥟 🍤 🍙 🍚 🍦 🍧 🍨 🍩 🍪 🎂 🍰 🧁 🍫 🍬 🍭 🍮 🍯 🍿 ☕ 🍵 🧋 🥤 🧃 🍺 🍻 🥂 🍷 🍸 🍹 🍾'],
+  '⚽': ['Atividades', '⚽ 🏀 🏈 ⚾ 🎾 🏐 🎱 🏓 🏸 🥊 ⛸️ 🎿 🏂 🏄 🏊 🚴 🧘 🏆 🥇 🎖️ 🎫 🎟️ 🎪 🎭 🎨 🎬 🎤 🎧 🎼 🎹 🥁 🎷 🎸 🎻 🎲 🧩 🎮 🕹️ 🎯 🎳 🎉 🎊 🎈 🎂 🎁 🎆 🎇 🪩'],
+  '✈️': ['Viagem e lugares', '🚗 🚕 🚙 🚌 🏎️ 🚓 🚑 🚒 🛵 🏍️ 🚲 🛴 🚂 🚆 🚇 ✈️ 🛫 🛬 🚀 🛸 🚁 ⛵ 🚤 🛳️ 🗺️ 🧭 🏔️ ⛰️ 🌋 🏕️ 🏖️ 🏝️ 🏠 🏡 🏰 🗼 🗽 ⛪ 🕌 ⛩️ 🎡 🎢 🎠 🌅 🌄 🌃 🌆 🌉 🌌 🗿'],
+  '💡': ['Objetos', '⌚ 📱 💻 ⌨️ 🖥️ 🖨️ 🖱️ 💾 📷 📸 📹 🎥 📞 ☎️ 📺 📻 ⏰ ⏳ 💡 🔦 🕯️ 💸 💵 💰 💳 🧾 ✉️ 📩 📦 📝 📚 📖 🔖 📌 📎 ✂️ 🔑 🗝️ 🔒 🔓 🛏️ 🛋️ 🚿 🛁 🧴 🧸 🎀 🪞 👗 👕 👖 👟 👠 👑 💄 🕶️ 🎒 ☂️'],
+  '✅': ['Símbolos', '✅ ☑️ ✔️ ❌ ❎ ➕ ➖ ❓ ❔ ❗ ❕ ‼️ ⁉️ 💯 🔥 ✨ ⭐ 🌟 💫 ⚡ 💥 💢 💤 💬 💭 🗯️ 🆗 🆒 🆕 🆓 🆙 🔝 🔜 ♻️ ⚠️ 🚫 ⛔ 🔞 📵 🎵 🎶 ➡️ ⬅️ ⬆️ ⬇️ 🔄 🔁 ▶️ ⏸️ ⏹️ 🔴 🟠 🟡 🟢 🔵 🟣 ⚫ ⚪ 🟥 🟧 🟨 🟩 🟦 🟪 ♈ ♉ ♊ ♋ ♌ ♍ ♎ ♏ ♐ ♑ ♒ ♓'],
+};
+let emojiCat = '😀';
+function renderEmojiTabs(){
+  const t = $('#emojiTabs'); t.innerHTML = '';
+  for (const k of Object.keys(EMOJIS)) {
+    const b = document.createElement('button'); b.textContent = k; b.title = EMOJIS[k][0];
+    b.classList.toggle('on', k === emojiCat);
+    b.onclick = () => { emojiCat = k; renderEmojiTabs(); renderEmojiGrid(); };
+    t.append(b);
+  }
+}
+function renderEmojiGrid(){
+  const [nome, lista] = EMOJIS[emojiCat];
+  const items = emojiCat === '🕘' ? cfg.recent : lista.split(' ');
+  $('#emojiTitle').textContent = nome + (emojiCat === '🕘' && !items.length ? ' — os emojis que você usar aparecem aqui' : '');
+  const g = $('#emojiGrid'); g.innerHTML = '';
+  for (const e of items) {
+    const b = document.createElement('button'); b.textContent = e;
+    b.onclick = () => insertEmoji(e);
+    g.append(b);
+  }
+  $('#emojiPop .pop-body').scrollTop = 0;
+}
+function insertEmoji(e){
+  const t = $('#input'); const a = t.selectionStart ?? t.value.length, z = t.selectionEnd ?? t.value.length;
+  t.value = t.value.slice(0, a) + e + t.value.slice(z);
+  t.selectionStart = t.selectionEnd = a + e.length;
+  t.focus(); autoGrow();
+  cfg.recent = [e, ...cfg.recent.filter(x => x !== e)].slice(0, 32);
+}
+
+/* =========================================================
+   GIFs (GIPHY)
+   ========================================================= */
+let gifKind = 'gifs', gifTimer = null, gifReq = 0;
+function gifSetupHTML(){
+  return `<div class="gif-setup">
+    Para buscar GIFs grátis, o Nós usa o <b>GIPHY</b>. É preciso uma chave gratuita (só uma vez, e <b>só um de vocês</b>: ela é passada automaticamente para o outro).<br><br>
+    1. Entre em <a href="https://developers.giphy.com/dashboard/?create=true" target="_blank" rel="noopener">developers.giphy.com</a> e crie uma conta.<br>
+    2. Clique em <b>Create an API Key</b> → escolha <b>API</b> → dê um nome (ex.: Nós).<br>
+    3. Copie a chave e cole aqui:
+    <input class="field" id="gifKeyInput" placeholder="Cole a chave do GIPHY aqui">
+    <button class="btn" id="gifKeySave">Salvar chave</button>
+  </div>`;
+}
+function saveGiphyKey(k){
+  k = (k||'').trim(); if (!k) return;
+  cfg.giphy = k; sendJSON({ t:'giphy', key:k }); toast('Chave do GIPHY salva ✨'); loadGifs();
+}
+async function loadGifs(){
+  const body = $('#gifBody');
+  if (!cfg.giphy) {
+    body.innerHTML = gifSetupHTML();
+    $('#gifKeySave').onclick = () => saveGiphyKey($('#gifKeyInput').value);
+    $('#gifKeyInput').addEventListener('keydown', e => { if (e.key === 'Enter') saveGiphyKey(e.target.value); });
+    return;
+  }
+  const q = $('#gifQuery').value.trim();
+  const url = `https://api.giphy.com/v1/${gifKind}/${q ? 'search' : 'trending'}?api_key=${encodeURIComponent(cfg.giphy)}&limit=30&rating=pg-13&lang=pt${q ? '&q=' + encodeURIComponent(q) : ''}`;
+  const my = ++gifReq;
+  if (!body.querySelector('.gif-grid')) body.innerHTML = '<p class="gif-setup">Carregando…</p>';
+  try {
+    const r = await fetch(url);
+    if (my !== gifReq) return;
+    if (r.status === 401 || r.status === 403) { cfg.giphy = ''; body.innerHTML = '<p class="gif-setup">⚠️ Chave do GIPHY inválida. Configure de novo.</p>' ; setTimeout(loadGifs, 1500); return; }
+    const j = await r.json();
+    const list = j.data || [];
+    if (!list.length) { body.innerHTML = '<p class="gif-setup">Nada encontrado 😕 Tente outra palavra.</p>'; return; }
+    body.innerHTML = '<div class="gif-grid"></div><p class="giphy-tag">Powered by GIPHY</p>';
+    const g = body.querySelector('.gif-grid');
+    for (const it of list) {
+      const prev = it.images.fixed_width_small || it.images.fixed_width;
+      const send = it.images.fixed_height || it.images.downsized || it.images.original;
+      const img = document.createElement('img'); img.src = prev.url; img.loading = 'lazy'; img.alt = it.title || 'GIF';
+      img.onclick = () => sendGif(send.url, +send.width, +send.height);
+      g.append(img);
+    }
+    body.scrollTop = 0;
+  } catch {
+    if (my === gifReq) body.innerHTML = '<p class="gif-setup">Sem conexão com o GIPHY agora.</p>';
+  }
+}
+async function sendGif(url, w, h){
+  closePops();
+  const rec = { id:uid(), from:'me', kind:'gif', url, w, h, ts:Date.now(), status:'pending' };
+  await dbPut(rec); addMessage(rec);
+  if (!ready) toast('Vai ser entregue assim que ' + (cfg.partner||'seu amor') + ' ficar online 💌');
+  flushQueue();
+}
+
+/* ---------- popovers ---------- */
+function closePops(){
+  document.querySelectorAll('.pop').forEach(p => p.classList.add('hidden'));
+  $('#emojiBtn').classList.remove('on'); $('#gifBtn').classList.remove('on');
+}
+function togglePop(id, btn, onOpen){
+  const p = $(id), wasOpen = !p.classList.contains('hidden');
+  closePops();
+  if (!wasOpen) { p.classList.remove('hidden'); btn.classList.add('on'); onOpen && onOpen(); }
+}
+
+/* =========================================================
    EVENTOS
    ========================================================= */
 function autoGrow(){ const t = $('#input'); t.style.height = 'auto'; t.style.height = Math.min(t.scrollHeight, 140) + 'px'; }
@@ -733,6 +964,24 @@ function bindUI(){
     if (files.length) { e.preventDefault(); addFiles(files); }
   });
   $('#attach').onclick = () => $('#fileInput').click();
+
+  // emojis e gifs
+  $('#emojiBtn').onclick = e => { e.stopPropagation(); togglePop('#emojiPop', $('#emojiBtn'), () => { if (emojiCat === '🕘' && !cfg.recent.length) emojiCat = '😀'; if (cfg.recent.length && !$('#emojiGrid').children.length) emojiCat = '🕘'; renderEmojiTabs(); renderEmojiGrid(); }); };
+  $('#gifBtn').onclick = e => { e.stopPropagation(); togglePop('#gifPop', $('#gifBtn'), () => { loadGifs(); setTimeout(() => $('#gifQuery').focus(), 50); }); };
+  $('#gifQuery').addEventListener('input', () => { clearTimeout(gifTimer); gifTimer = setTimeout(loadGifs, 350); });
+  document.querySelectorAll('[data-gk]').forEach(b => b.onclick = () => {
+    document.querySelectorAll('[data-gk]').forEach(x => x.classList.remove('on')); b.classList.add('on');
+    gifKind = b.dataset.gk; $('#gifBody').innerHTML = ''; loadGifs();
+  });
+  document.addEventListener('click', e => {
+    const inside = e.composedPath().some(n => n.classList && (n.classList.contains('pop') || n.classList.contains('inbtn')));
+    if (!inside) closePops();
+  });
+  $('#gifKeyBtn').onclick = () => {
+    const k = prompt('Cole a chave do GIPHY (crie grátis em developers.giphy.com):', cfg.giphy);
+    if (k !== null) saveGiphyKey(k);
+  };
+  renderThemes();
   $('#fileInput').onchange = e => { addFiles([...e.target.files]); e.target.value = ''; };
 
   // arrastar e soltar
@@ -782,11 +1031,12 @@ function bindUI(){
   $('#lbClose').onclick = closeLightbox;
   $('#lightbox').onclick = e => { if (e.target.id === 'lightbox') closeLightbox(); };
   $('#lbSave').onclick = () => lbMsg && saveFile(lbMsg);
-  document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeLightbox(); closeDrawers(); } });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeLightbox(); closeDrawers(); closePops(); } });
 }
 
 /* ---------- inicialização ---------- */
 async function boot(){
+  applyTheme(cfg.theme);
   await openDB();
   try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch {}
   if (!cfg.name || !cfg.code) {

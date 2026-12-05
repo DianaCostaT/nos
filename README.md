@@ -7,6 +7,10 @@ App de mensagens diretas para Windows, **só entre duas pessoas**, para comparti
   <img src="docs/conversa.png" width="32%">
   <img src="docs/galeria.png" width="32%">
 </p>
+<p align="center">
+  <img src="docs/emojis.png" width="48%">
+  <img src="docs/temas.png" width="48%">
+</p>
 
 ## Recursos
 
@@ -15,6 +19,9 @@ App de mensagens diretas para Windows, **só entre duas pessoas**, para comparti
 - 🖼️ Galeria com abas: Mídia · Links · Arquivos
 - 🟢 Status online, "digitando…", 🕓 pendente / ✓✓ entregue
 - 📮 Fila offline: o que você enviar com o outro desligado é entregue quando ele(a) abrir o app
+- 😊 Seletor de emojis por categoria, com recentes e emojis grandes quando enviados sozinhos
+- 🎞️ GIFs e figurinhas grátis do GIPHY (só um de vocês precisa configurar a chave; ela é passada para o outro)
+- 🎨 6 temas: Aurora, Oceano, Pôr do sol, Floresta, Cereja e Meia-noite
 - 🔔 Notificações e som
 - 🔒 Conexão **ponto a ponto e criptografada** (WebRTC). Nada fica guardado em servidor
 

@@ -15,6 +15,10 @@ USAR
 - Enter envia. Shift+Enter pula linha.
 - Fotos, vídeos e arquivos: clique no clipe, arraste para a janela
   ou cole com Ctrl+V (prints e imagens copiadas).
+- 😊 abre os emojis. GIF abre a busca de GIFs e figurinhas.
+  Na primeira vez, um de vocês cria uma chave grátis no GIPHY
+  (o passo a passo aparece na tela) e ela vai sozinha para o outro.
+- Temas: ⚙ Configurações > Tema.
 - Links ficam clicáveis e vão para a aba "Links" da Galeria.
 - Botão de imagem no topo = Galeria (mídia, links, arquivos).
 - 🕓 = aguardando entrega   ✓✓ = entregue.
