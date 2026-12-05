@@ -28,7 +28,6 @@
     <Property Id="ARPURLINFOABOUT" Value="https://github.com/DianaCostaT/nos" />
     <Property Id="ARPHELPLINK" Value="https://github.com/DianaCostaT/nos" />
     <Property Id="ARPURLUPDATEINFO" Value="https://github.com/DianaCostaT/nos/releases/latest" />
-    <Property Id="ARPNOMODIFY" Value="1" />
     <Property Id="ARPNOREPAIR" Value="1" />
 
     <!-- telas do instalador -->
